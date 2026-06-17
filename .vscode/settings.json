@@ -1,0 +1,44 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f:\n    nb=json\\.load\\(f\\)\ncell=nb\\['cells'\\]\\[2\\]\nfor idx,line in enumerate\\(cell\\['source'\\],start=1\\):\n    print\\(f'\\{idx:03d\\}: \\{line\\.rstrip\\(\\)\\}'\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f:\n    nb=json\\.load\\(f\\)\ntext=''\\.join\\(''\\.join\\(c\\.get\\('source',''\\)\\) for c in nb\\['cells'\\] if c\\.get\\('cell_type'\\)=='code'\\)\nfor name in \\['def load_pairwise_dataset_from_csv','def load_dataset_from_csv','def configure_qubits_no_reduction','def encode_labels','def _evaluate_quantum_task','def evaluate_dataset_file','def standardize_quantum_results'\\]:\n    print\\(name, text\\.count\\(name\\)\\)\nprint\\('contains malformed load_dataset\\? ', 'if df\\.shape\\[1\\] < 2' in text and 'return X, y, target' in text\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f:\n    nb=json\\.load\\(f\\)\nfor i in \\[4,12,16\\]:\n    print\\('CELL',i,'source last 40 lines:'\\)\n    src=nb\\['cells'\\]\\[i\\]\\['source'\\]\n    for j,line in enumerate\\(src\\[-40:\\],start=len\\(src\\)-39\\):\n        print\\(f'\\{j:03d\\}: \\{line\\.rstrip\\(\\)\\}'\\)\n    print\\('---\\\\n'\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath = Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f:\n    nb=json\\.load\\(f\\)\nerrors=\\[\\]\nfor i,cell in enumerate\\(nb\\['cells'\\]\\):\n    if cell\\.get\\('cell_type'\\)!='code':\n        continue\n    src=''\\.join\\(cell\\.get\\('source',''\\)\\)\n    try:\n        compile\\(src, f'<cell \\{i\\}>', 'exec'\\)\n    except Exception as exc:\n        errors\\.append\\(\\(i, exc\\)\\)\nif errors:\n    print\\('SYNTAX ERRORS FOUND'\\)\n    for i, exc in errors:\n        print\\(i, exc\\)\nelse:\n    print\\('NO SYNTAX ERRORS'\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f: nb=json\\.load\\(f\\)\nfor idx in \\[4,12\\]:\n    print\\('CELL', idx\\)\n    src=''\\.join\\(nb\\['cells'\\]\\[idx\\]\\['source'\\]\\)\n    lines=src\\.splitlines\\(\\)\n    for i,line in enumerate\\(lines, start=1\\):\n        if idx==4 and 175<=i<=190:\n            print\\(f'\\{i:03d\\}: \\{line\\}'\\)\n        if idx==12 and 1<=i<=80:\n            print\\(f'\\{i:03d\\}: \\{line\\}'\\)\n    print\\('---\\\\n'\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f:\n    nb=json\\.load\\(f\\)\nsrc=''\\.join\\(nb\\['cells'\\]\\[12\\]\\['source'\\]\\)\nlines=src\\.splitlines\\(\\)\nfor i in range\\(1, min\\(len\\(lines\\),260\\)\\+1\\):\n    if i<=120 or \\(160<=i<=220\\):\n        print\\(f'\\{i:03d\\}: \\{lines\\[i-1\\]\\}'\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f: nb=json\\.load\\(f\\)\ncell4_lines = nb\\['cells'\\]\\[4\\]\\['source'\\]\nfor i in range\\(180,187\\):\n    print\\(i, repr\\(cell4_lines\\[i\\]\\)\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f: nb=json\\.load\\(f\\)\nlines = nb\\['cells'\\]\\[4\\]\\['source'\\]\nwith open\\('/tmp/test_cell4\\.py','w'\\) as f:\n    f\\.writelines\\(lines\\)\nprint\\('wrote file:'\\)\nwith open\\('/tmp/test_cell4\\.py'\\) as f:\n    for i,line in enumerate\\(f,1\\):\n        if i>=180 and i<=186:\n            print\\(i, repr\\(line\\)\\)\nprint\\('compiling file'\\)\nimport traceback\ntry:\n    import py_compile\n    py_compile\\.compile\\('/tmp/test_cell4\\.py', doraise=True\\)\n    print\\('py_compile ok'\\)\nexcept Exception as e:\n    traceback\\.print_exc\\(\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\ncode = 'raise ValueError\\(\\\\n    f\"Number of features \\(\\{0\\}\\) exceeds \\.\\.\\. \\)\\. \\\\\\\\n        \"Reduce or limit\\.\\.\\.\"\\\\n\\)\\\\n'\nprint\\(code\\)\ntry:\n    compile\\(code, '<test>', 'exec'\\)\n    print\\('ok compile'\\)\nexcept Exception as e:\n    import traceback; traceback\\.print_exc\\(\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^cd /home/ictrojans/Documents/IC-DA-2025 && python - <<'PY'\nimport json\nfrom pathlib import Path\npath=Path\\('notebooks/quantum_ml\\.ipynb'\\)\nwith path\\.open\\(\\) as f: nb=json\\.load\\(f\\)\nerrors=\\[\\]\nfor i,cell in enumerate\\(nb\\['cells'\\]\\):\n    if cell\\.get\\('cell_type'\\)!='code': continue\n    src=''\\.join\\(cell\\.get\\('source',''\\)\\)\n    try: compile\\(src, f'<cell \\{i\\}>','exec'\\)\n    except Exception as exc: errors\\.append\\(\\(i, exc\\)\\)\nif errors:\n    print\\('ERRORS', errors\\)\nelse:\n    print\\('NO SYNTAX ERRORS'\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
