@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "adeeg"
+version = "0.1.0"
+description = "EEG-based Alzheimer's / FTD detection: a fair benchmark of classical vs quantum ML pipelines"
+requires-python = ">=3.11"
+# Runtime dependencies are managed by environment.yml (conda-forge), not here.
+# This file makes `adeeg` importable (pip install -e .), provides the `adeeg`
+# command and centralizes tool configuration.
+
+[project.scripts]
+# `adeeg task=preflight` is the same as `python -m adeeg task=preflight`.
+adeeg = "adeeg.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/adeeg"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# legacy/ is the frozen pre-rework code, kept only for reference.
+extend-exclude = ["legacy", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "NPY"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+markers = [
+    "slow: long-running tests (deselect with -m 'not slow')",
+    "data: tests that need the real dataset on disk",
+]

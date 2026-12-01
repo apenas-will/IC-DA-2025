@@ -1,1 +1,31 @@
-/ds004504
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# --- Environments / machine-specific ---
+.venv/
+.env
+*.env
+
+# --- OS / tools ---
+.DS_Store
+.claude
+
+# --- Data: never versioned (downloaded or regenerable) ---
+/data/**
+!/data/README.md
+
+# --- Results ---
+# Heavy, regenerable artifacts stay out of git: run directories, prediction
+# shards and server logs. Small text summaries that state what was found
+# (results/stats/*.csv, results/splits/*.json, figures) are versioned.
+/results/runs/
+/results/server/
+/results/**/*.parquet
+/logs/

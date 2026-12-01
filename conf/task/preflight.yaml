@@ -1,0 +1,17 @@
+# @package _global_
+# Environment / hardware / disk / dataset check, run before every long batch
+# (and as the first step of every server window).
+#   python -m adeeg task=preflight
+task:
+  name: preflight
+
+preflight:
+  # Modules the pipeline imports; a missing one fails the check.
+  required_modules: [numpy, scipy, pandas, pyarrow, sklearn, lightgbm, mne, antropy, fooof,
+                     pyriemann, torch, statsmodels, baycomp, hydra, openneuro, pennylane]
+  # Minimum free disk space (GB) under paths.data and paths.results.
+  min_free_gb: 20
+  # Fail if an accelerator is expected but missing: none | cuda | mps
+  require_device: none
+  # Fail if the dataset is not on disk yet (false before the first download).
+  require_dataset: false

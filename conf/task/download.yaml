@@ -1,0 +1,10 @@
+# @package _global_
+# Download the pinned dataset snapshot and write/verify its sha256 manifest.
+#   python -m adeeg task=download
+#   python -m adeeg task=download download.verify_only=true   # hash check only
+task:
+  name: download
+
+download:
+  verify_only: false
+  max_concurrent: 5

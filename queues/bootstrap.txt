@@ -1,0 +1,7 @@
+# First server window: environment, GPU check, tests, then the dataset
+# download (long, runs on after the window closes).
+!@1h bash scripts/server/bootstrap_env.sh
+!python -m adeeg task=preflight preflight.require_device=cuda
+python -m pytest -q -m "not slow"
+@4h python -m adeeg task=download
+python -m adeeg task=preflight preflight.require_device=cuda preflight.require_dataset=true

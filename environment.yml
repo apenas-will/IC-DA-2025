@@ -1,0 +1,62 @@
+name: ic-da-2025
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  # --- numerics / data ---
+  - numpy>=1.26
+  - scipy>=1.12
+  - pandas>=2.2
+  - pyarrow>=15
+  - numba>=0.59
+  - joblib>=1.3
+  - threadpoolctl>=3.2
+  # --- EEG ---
+  - mne>=1.8
+  - openneuro-py>=2024.2
+  - antropy>=0.1.6
+  - fooof>=1.1
+  - pyriemann>=0.6
+  # --- ML ---
+  - scikit-learn>=1.5
+  - lightgbm>=4.3
+  - pytorch>=2.3
+  # --- statistics ---
+  - statsmodels>=0.14
+  - baycomp>=1.0
+  # --- visualization ---
+  - matplotlib>=3.8
+  - seaborn>=0.13
+  - umap-learn>=0.5
+  # --- infrastructure ---
+  - hydra-core>=1.3
+  - pyyaml>=6.0
+  - tqdm>=4.66
+  - pytest>=8.0
+  - ruff>=0.5
+  - ipykernel>=6.29
+  - notebook>=7.0
+  - nbconvert>=7.16
+  - pip
+  - pip:
+      # PennyLane is only the reference implementation for the vectorized
+      # simulator (equivalence tests) and the noisy-robustness stage; the
+      # conda-forge build lags behind PyPI, hence pip.
+      - pennylane>=0.40
+      - autorank>=1.2
+      - -e .
+
+# Minimum versions only. The exact resolution of each machine is frozen in
+# locks/ by scripts/export_lock.sh (conda explicit spec + pip freeze), and an
+# environment is recreated bit-for-bit from those files (docs/reproducibility.md).
+#
+# PyTorch: conda-forge ships CPU and CUDA builds of the same version. On a
+# Linux machine with an NVIDIA driver the solver picks the CUDA build
+# automatically (via the __cuda virtual package); on macOS it picks the
+# osx-arm64 build (CPU + MPS). If the solver picks a CPU build on the GPU
+# server, recreate with CONDA_OVERRIDE_CUDA=12.6 (or the driver's version).
+#
+# fooof is the stable release of the spectral parameterization method
+# (Donoghue et al., 2020). Its successor, specparam 2.x, is still a release
+# candidate.

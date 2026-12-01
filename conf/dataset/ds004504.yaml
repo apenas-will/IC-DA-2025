@@ -1,0 +1,28 @@
+# OpenNeuro ds004504: resting-state, eyes-closed EEG of Alzheimer's disease
+# (A), frontotemporal dementia (F) and cognitively normal (C) participants
+# (Miltiadous et al., 2023, Data 8(6):95). 19 channels (10-20), 500 Hz.
+#
+# The analysis uses the `derivatives/` recordings, already preprocessed by the
+# authors: 0.5-45 Hz Butterworth band-pass, re-referenced to A1-A2, Artifact
+# Subspace Reconstruction (ASR) and ICA (ICLabel) artifact removal.
+name: ds004504
+version: 1.0.9
+root: ${paths.raw}/${dataset.name}
+# What task=download fetches. The raw BIDS recordings (sub-*/eeg) are only
+# needed for an optional sensitivity analysis on our own preprocessing.
+include:
+  - dataset_description.json
+  - participants.tsv
+  - participants.json
+  - README
+  - CHANGES
+  - derivatives/**
+recordings_glob: derivatives/sub-*/eeg/*_task-eyesclosed_eeg.set
+participants_file: participants.tsv
+label_column: Group
+groups:
+  A: AD
+  F: FTD
+  C: CN
+channels: [Fp1, Fp2, F7, F3, Fz, F4, F8, T3, C3, Cz, C4, T4, T5, P3, Pz, P4, T6, O1, O2]
+sfreq: 500
