@@ -1,0 +1,216 @@
+# Analysis protocol: DRAFT v0.9 (not frozen)
+
+> Status: **draft**. It is frozen (v1.0, git tag `protocol-v1.0`) by the user before any model is
+> evaluated on outer folds with real labels. Items marked **[confirm]** need that decision; §15
+> lists them. Everything else describes what the code (`adeeg`) already implements.
+
+## 1. Question and hypotheses
+
+Does the quantum component of a classifier change subject-level detection of Alzheimer's disease
+(AD) and frontotemporal dementia (FTD) from resting-state EEG features, when everything else is
+identical? Everything else means: data, folds, training epochs, input vector, tuning budget,
+aggregation rule and threshold.
+
+- **H1 (primary, one per task t ∈ {AD×CN, FTD×CN, AD×FTD})**: compares QSVM with the IQP
+  fidelity kernel at d = 8 qubits **[confirm d]** against SVM with the RBF kernel on the same
+  X_d. Region-level features **[confirm level]**, PCA reduction, same 30-configuration grid.
+  - H0: equal subject-level AUC.
+  - Holm correction across the 3 tasks.
+- **H2 (secondary, pre-specified, per task)**: compares the VQC (data re-uploading, d = 8)
+  against (a) the Fourier surrogate with the same frequency spectrum and (b) an MLP with a
+  matched number of parameters.
+  - Holm correction within the H2 family (6 tests).
+- **Exploratory (BH, q = 0.05)**: all other same-principle quantum–classical pairs:
+  - product-RY QSVM (no entanglement, classically equivalent) vs IQP;
+  - projected kernel vs RBF;
+  - Laplacian control;
+  - d ∈ {4, 6, 8, 10};
+  - channel vs region level.
+- **Practical relevance (descriptive, no causal claim)**: each quantum model vs the best
+  regime-A classical model.
+
+## 2. Data
+
+- OpenNeuro ds004504 **v1.0.9**, authors' `derivatives/` (0.5–45 Hz, A1–A2, ASR, ICA).
+  The bytes are pinned by `conf/manifests/ds004504-1.0.9.sha256` (93 files).
+- 88 participants: AD 36, FTD 23, CN 29. No exclusions.
+- MMSE is never a model input (all CN = 30). Age and sex are confounds (§11.6).
+- External test: BrainLat (AD 35, bvFTD 19, HC 46; Synapse, CC0). Used once, at the end, with
+  the frozen pipeline (§12).
+
+## 3. Preprocessing (`task=preprocess`, `conf/preprocess/default.yaml`)
+
+1. The 19 channels are put in a fixed order and given the standard 10-20 montage.
+2. EEGLAB `boundary` events become `BAD_boundary` annotations covering onset ± 1 s.
+3. Common average reference.
+4. Resampling to 250 Hz.
+5. Non-overlapping 4-s epochs, greedily packed between BAD segments.
+6. Rejection if any channel's peak-to-peak exceeds median + 5·MAD (per subject and channel),
+   exceeds 500 µV, or falls below 1 µV.
+7. **Fixed pool of M = 68 epochs per subject [confirm]**, evenly spaced in time. M is the
+   fewest valid epochs of any subject (sub-003, 5.1 min).
+
+QC result: rejection median 11–14 % with no group difference (Kruskal–Wallis p = 0.40).
+
+## 4. Features (`task=features`, `conf/features/default.yaml`, schema v1)
+
+All features are computed per pool epoch.
+- **Spectra**: Welch with 2-s Hann segments and 50 % overlap.
+- **Relative band power**: δ 1–4, θ 4–8, α1 8–10.5, α2 10.5–13, β1 13–20 and β2 20–30 Hz, over
+  the 1–40 Hz total. No gamma.
+- **Ratios**: θ/α, (δ+θ)/(α+β), θ/β.
+- **IAF**: peak and centre of gravity, 6–14 Hz.
+- **Aperiodic**: FOOOF, fixed mode, 2–35 Hz. Exponent, offset and R² are kept; fits with
+  R² < 0.5 become NaN.
+- **Complexity**: SampEn (m = 2, r = 0.2·SD), PermEn (order 3), Lempel–Ziv (median-binarized),
+  Higuchi FD (kmax 10).
+- **Connectivity**: AEC-c in α (8–13) and β (13–30 Hz), from the band-filtered continuous
+  signal.
+- **Levels**:
+  - `channel`: 380 features.
+  - `region`: 117 features, with 5 ROIs, hemispheric asymmetry and connectivity summaries.
+
+## 5. Tasks
+
+Primary: AD×CN (n = 65), FTD×CN (n = 52), AD×FTD (n = 59), positive class listed first.
+Secondary, classical only: (AD+FTD)×CN, the 3-class problem (macro BA, one-vs-rest) and LOSO for
+literature comparison.
+
+## 6. Validation (`conf/protocol/default.yaml`)
+
+- **Outer CV**: StratifiedKFold over subjects, 5 folds × 10 repetitions. The seed of each
+  repetition is derived from (base seed, task, repetition).
+  - Folds are saved in `results/splits/<task>-5x10.json` with a hash. Every model reads them.
+- **Inner CV**: 3 stratified folds over the training subjects.
+  - Selection criterion: pooled inner-OOF subject-level AUC. Ties go to the earliest (most
+    regularized) configuration.
+- **Training epochs**:
+  - K = 20 per subject **[confirm]**, class-balanced: K_c = round(K·n_max/n_c), with no class
+    weights.
+  - The draw is seeded by (subject, repetition), so it is identical across tasks, folds and
+    models.
+- **Test**: all M pool epochs of each test subject.
+
+## 7. Input chain (fitted on training epochs only; refitted in every inner fold)
+
+1. Median imputation.
+2. log10 of relative powers and ratios **[confirm after EDA]**.
+3. StandardScaler.
+4. Regime B only:
+   - PCA(d);
+   - StandardScaler;
+   - clip to [−3, 3].
+
+In regime B, all models of a fold receive the identical X_d.
+
+## 8. Models (`adeeg.models.registry`; fixed grids, ordered most→least regularized)
+
+| model | family | principle | grid size |
+|---|---|---|---|
+| dummy (prior) | classical | baseline | 1 |
+| logistic regression | classical | linear discriminative | 4 (C) |
+| LDA, shrinkage | classical | linear generative | 1 |
+| Gaussian NB | classical | probabilistic | 3 |
+| k-NN | classical | instance-based | 4 (k = 101…11) |
+| SVM-RBF / SVM-Laplacian | classical | kernel | 30 (6 bandwidth × 5 C) |
+| random forest (300 trees) | classical | bagged trees | 4 |
+| LightGBM (200 trees) | classical | boosted trees | 4 |
+| MLP (32 tanh) / MLP matched to VQC | classical | neural | 4 (lr × epochs) |
+| Fourier surrogate (200 RFF, integer spectrum ≤ L) | classical | Fourier | 4 |
+| QSVM-IQP (reps 2, all-to-all, RZ(λx), MultiRZ(λ²xᵢxⱼ)) | quantum | kernel | 30 |
+| QSVM product-RY (= product-cosine kernel) | quantum | kernel, no entanglement | 30 |
+| projected quantum kernel (1-RDMs of IQP(λ₀)) | quantum | kernel | 30 |
+| VQC (L = 3 re-uploading layers, CNOT ring, mean ⟨Z⟩ readout) | quantum | variational | 4 |
+| VQC without entanglement | quantum | variational | 4 |
+
+- **Kernel bandwidth**: anchored on each training fold at a median off-diagonal kernel value
+  of 0.5. Grid factors are 0.25–8 (applied to λ² for the quantum kernels).
+- **Simulation**: exact statevector (`adeeg.models.quantum.statevector`, torch for the VQC),
+  validated against PennyLane to 1e-10 (`tests/test_quantum.py`, `tests/test_protocol.py`).
+- **Regimes**: regime A uses all features of a level (classical models). Regime B uses X_d with
+  d ∈ {4, 6, 8, 10} (VQC and its pairs: d ∈ {4, 8}).
+
+## 9. Scores, aggregation, threshold
+
+- Each model outputs a per-epoch score on the logit scale.
+- A subject's score is the mean of its epoch scores, and the label is 1[score > 0]. The
+  threshold is never tuned.
+- No `probability=True` anywhere. Calibration (Brier) is computed only after Platt scaling
+  fitted within folds with subject grouping, identically for all models.
+
+## 10. Metrics
+
+- **Subject level**:
+  - AUC: the hypothesis metric.
+  - Balanced accuracy: co-primary, for literature comparison.
+  - Accuracy, sensitivity, specificity, F1, MCC.
+- **Epoch level**: the same metrics, descriptive only.
+- **Reporting**: per fold, and pooled out-of-fold per repetition.
+- **Reference numbers** (subject-independent, `docs/literature_review.md` R4):
+  - AD×CN ≈ 87.7 %, FTD×CN ≈ 82.7 %, AD×FTD ≈ 78.0 %.
+  - Majority baselines: 55.4 / 55.8 / 61.0 %.
+
+## 11. Statistics (`adeeg.stats`, computed only from `subject_predictions.parquet`)
+
+1. **Primary test**: Bouckaert–Frank corrected repeated k-fold t-test on the 50 paired
+   fold-level differences in subject-level AUC.
+   - Variance factor 1/50 + n_test/n_train, df = 49.
+   - Estimate: mean Δ with its corrected t interval.
+2. **Bayesian reading of the same model** (`baycomp`): P(Q > C), P(ROPE), P(C > Q), with
+   **ROPE ±0.05 AUC [confirm]**.
+   - Equivalence is claimed only if P(ROPE) ≥ 0.95; otherwise the result is "inconclusive".
+3. **Secondary uncertainty**: stratified subject-cluster bootstrap (≥ 5000 replicates), with
+   metrics computed per repetition and then averaged.
+4. **Above chance**: subject-level label permutation of the full nested pipeline (1 × 5 folds).
+   - p = (b+1)/(m+1).
+   - m = 1000 for the best classical model (chosen by inner CV) and 500 for the primary
+     quantum model.
+5. **Power**:
+   - Minimum detectable effect ≈ 1.49·σ_d, estimated before the freeze from the feasibility
+     run (null fold-level variability) and reported post hoc from the observed σ_d.
+   - Expected MDE ≈ 10–15 AUC points.
+6. **Confounds**:
+   - Pre-specified secondary paired tests: EEG vs age+sex-only model; EEG+sex vs sex (AD×CN);
+     EEG+age vs age (FTD×CN).
+   - Sensitivity analyses: residualizing features on age and sex inside each fold; an
+     age-matched FTD×CN subset.
+7. **Not used inferentially**: Friedman/Nemenyi (tasks share subjects). Rank and critical
+   difference plots are labelled descriptive.
+8. **Pairing guard**: the statistics refuse to pair rows whose `split_hash` or
+   `subsample_hash` differ.
+
+## 12. External test (BrainLat)
+
+- **Harmonization**, decided before any external result:
+  - 128 → 19 electrodes by nearest 10-20 position;
+  - common average reference;
+  - 250 Hz;
+  - effective low-pass ≤ 40 Hz;
+  - the same epoching, rejection, pool and features.
+- The models trained on all of ds004504 with the frozen configuration are applied unchanged.
+  No recalibration in the primary analysis.
+- Reported: the internal → external drop per model family.
+
+## 13. Robustness (primary quantum configuration only, q ≤ 8)
+
+- **Shots**: 1024 and 8192, using Binomial(s, K_ij)/s on the exact kernel. This is the
+  distribution of the compute–uncompute estimator.
+- **Depolarizing noise**: p ∈ {1e-3, 5e-3, 1e-2} plus readout error, with K = Tr(ρᵢρⱼ) from
+  per-sample density matrices.
+
+## 14. Deviations
+
+Any change after the freeze is logged here with its date, reason and whether it was made
+before or after seeing real outer-fold results.
+
+## 15. Decisions to confirm at the freeze
+
+| item | proposal | rationale |
+|---|---|---|
+| pool M | 68 epochs/subject | fewest valid epochs (sub-003); equal weight per subject |
+| K (training epochs per subject) | 20 | tractable quantum kernels (~1k training epochs per fold); feasibility timing in `results/benchmark/feasibility-permuted/` |
+| primary level for H1/H2 | region | PCA on 380 channel features is dominated by redundant power features |
+| primary d | 8 qubits | middle of {4, 6, 8, 10}; typical of the QML literature |
+| log10 transform | relative powers and ratios | right-skewed (EDA to confirm) |
+| ROPE | ±0.05 AUC | the practically relevant difference; ±0.02 is unreachable at n ≈ 52–65 |
+| hypothesis metric | subject-level AUC (BA co-primary) | threshold-free; fold-level BA moves in coarse ~7-point steps |

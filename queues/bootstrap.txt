@@ -1,7 +1,11 @@
-# First server window: environment, GPU check, tests, then the dataset
-# download (long, runs on after the window closes).
+# First server window: environment, GPU check, tests, then the long steps run on
+# after the window closes. Every step after the env is resumable / cached.
 !@1h bash scripts/server/bootstrap_env.sh
 !python -m adeeg task=preflight preflight.require_device=cuda
 python -m pytest -q -m "not slow"
-@4h python -m adeeg task=download
-python -m adeeg task=preflight preflight.require_device=cuda preflight.require_dataset=true
+# ds004504@1.0.9 derivatives; verified against conf/manifests/ds004504-1.0.9.sha256
+!@4h python -m adeeg task=download compute.n_jobs=8
+!@1h python -m adeeg task=preprocess compute.n_jobs=8
+!@2h python -m adeeg task=features compute.n_jobs=8
+# Stage 3.5 on the server: permuted labels only (timings + cross-machine check vs the Mac)
+@6h python -m adeeg task=benchmark experiment=feasibility compute.n_jobs=8

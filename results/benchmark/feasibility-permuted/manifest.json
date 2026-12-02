@@ -1,0 +1,393 @@
+{
+  "pipelines": {
+    "dummy-A-region-dall-a4101b80": {
+      "model": "dummy",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "dummy-A-channel-dall-9f1a91b2": {
+      "model": "dummy",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "logreg-A-region-dall-3fc7ec40": {
+      "model": "logreg",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "logreg-A-channel-dall-efdd48d5": {
+      "model": "logreg",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "lda-A-region-dall-a39bb45b": {
+      "model": "lda",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "lda-A-channel-dall-c79a9fae": {
+      "model": "lda",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "gnb-A-region-dall-21c77e8b": {
+      "model": "gnb",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "gnb-A-channel-dall-e06c035b": {
+      "model": "gnb",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "knn-A-region-dall-323af121": {
+      "model": "knn",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "knn-A-channel-dall-baa15503": {
+      "model": "knn",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "svm_rbf-A-region-dall-99061a7d": {
+      "model": "svm_rbf",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "svm_rbf-A-channel-dall-f583f44b": {
+      "model": "svm_rbf",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "rf-A-region-dall-e1c522dc": {
+      "model": "rf",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "rf-A-channel-dall-0997b273": {
+      "model": "rf",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "lgbm-A-region-dall-9121a674": {
+      "model": "lgbm",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "lgbm-A-channel-dall-d6ce9c8a": {
+      "model": "lgbm",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "mlp-A-region-dall-1c0b5e8b": {
+      "model": "mlp",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "mlp-A-channel-dall-a837ecba": {
+      "model": "mlp",
+      "regime": "A",
+      "level": "channel",
+      "d": null
+    },
+    "qsvm_iqp-B-region-d4-fbb88312": {
+      "model": "qsvm_iqp",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "qsvm_iqp-B-region-d8-fa10400f": {
+      "model": "qsvm_iqp",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "qsvm_iqp-B-channel-d4-85500b55": {
+      "model": "qsvm_iqp",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "qsvm_iqp-B-channel-d8-6d7f127e": {
+      "model": "qsvm_iqp",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "qsvm_product-B-region-d4-57db6eae": {
+      "model": "qsvm_product",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "qsvm_product-B-region-d8-d1f20ac2": {
+      "model": "qsvm_product",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "qsvm_product-B-channel-d4-e4926609": {
+      "model": "qsvm_product",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "qsvm_product-B-channel-d8-4c998c41": {
+      "model": "qsvm_product",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "qsvm_projected-B-region-d4-2b31de98": {
+      "model": "qsvm_projected",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "qsvm_projected-B-region-d8-db044a20": {
+      "model": "qsvm_projected",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "qsvm_projected-B-channel-d4-3d3592aa": {
+      "model": "qsvm_projected",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "qsvm_projected-B-channel-d8-83d175e5": {
+      "model": "qsvm_projected",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "svm_rbf-B-region-d4-00e7121e": {
+      "model": "svm_rbf",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "svm_rbf-B-region-d8-fff0bf55": {
+      "model": "svm_rbf",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "svm_rbf-B-channel-d4-245f1183": {
+      "model": "svm_rbf",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "svm_rbf-B-channel-d8-e0ad8a50": {
+      "model": "svm_rbf",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "svm_laplacian-B-region-d4-bee9aa64": {
+      "model": "svm_laplacian",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "svm_laplacian-B-region-d8-fe393e4b": {
+      "model": "svm_laplacian",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "svm_laplacian-B-channel-d4-530f5d90": {
+      "model": "svm_laplacian",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "svm_laplacian-B-channel-d8-b9d2fda3": {
+      "model": "svm_laplacian",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "vqc-B-region-d4-87b76711": {
+      "model": "vqc",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "vqc-B-region-d8-76e6f446": {
+      "model": "vqc",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "vqc-B-channel-d4-500989b2": {
+      "model": "vqc",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "vqc-B-channel-d8-a5139b69": {
+      "model": "vqc",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "vqc_noent-B-region-d4-8fa0dab4": {
+      "model": "vqc_noent",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "vqc_noent-B-region-d8-d4a5a318": {
+      "model": "vqc_noent",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "vqc_noent-B-channel-d4-98769219": {
+      "model": "vqc_noent",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "vqc_noent-B-channel-d8-67b63f38": {
+      "model": "vqc_noent",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "mlp_matched-B-region-d4-b8e50835": {
+      "model": "mlp_matched",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "mlp_matched-B-region-d8-389a42d5": {
+      "model": "mlp_matched",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "mlp_matched-B-channel-d4-a17d3679": {
+      "model": "mlp_matched",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "mlp_matched-B-channel-d8-295edd05": {
+      "model": "mlp_matched",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "fourier_surrogate-B-region-d4-9274395c": {
+      "model": "fourier_surrogate",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "fourier_surrogate-B-region-d8-c10be995": {
+      "model": "fourier_surrogate",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "fourier_surrogate-B-channel-d4-f5365197": {
+      "model": "fourier_surrogate",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "fourier_surrogate-B-channel-d8-7ec87e26": {
+      "model": "fourier_surrogate",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    },
+    "logreg-B-region-d4-72de1dec": {
+      "model": "logreg",
+      "regime": "B",
+      "level": "region",
+      "d": 4
+    },
+    "logreg-B-region-d8-0e5609b7": {
+      "model": "logreg",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "logreg-B-channel-d4-6206182f": {
+      "model": "logreg",
+      "regime": "B",
+      "level": "channel",
+      "d": 4
+    },
+    "logreg-B-channel-d8-e06f9e8a": {
+      "model": "logreg",
+      "regime": "B",
+      "level": "channel",
+      "d": 8
+    }
+  },
+  "settings": {
+    "seed": 20261201,
+    "k": 20,
+    "inner_splits": 3,
+    "clip": 3.0,
+    "log_prefixes": [
+      "relpow_",
+      "ratio_"
+    ],
+    "device": "auto",
+    "labels": "permuted"
+  },
+  "protocol": {
+    "schema_version": 1,
+    "tasks": [
+      "AD_CN"
+    ],
+    "outer": {
+      "n_splits": 5,
+      "n_repeats": 1
+    },
+    "inner": {
+      "n_splits": 3,
+      "criterion": "auc"
+    },
+    "train_epochs_per_subject": 20,
+    "level": "region",
+    "n_qubits": [
+      4,
+      8
+    ],
+    "transforms": {
+      "log10": [
+        "relpow_",
+        "ratio_"
+      ]
+    },
+    "clip": 3.0,
+    "labels": "permuted"
+  },
+  "features_dir": "/Users/will/Documents/IC Stuff/IC-DA-2025/data/features/ds004504/feat-37a6c251728d"
+}

@@ -102,6 +102,19 @@ def run(cfg: DictConfig, out_dir: Path) -> dict[str, list[str]]:
     actual = compute_manifest(root, n_jobs=cfg.compute.n_jobs)
     logger.info("hashed %d files under %s", len(actual), root)
 
+    # A manifest versioned in the repository pins the exact bytes for every machine.
+    pinned = resolve_path("conf/manifests") / f"{ds.name}-{ds.version}.sha256"
+    if pinned.exists():
+        diff = compare_manifests(read_manifest(pinned), actual)
+        write_json({"manifest": str(pinned), **diff}, out_dir / "verification_pinned.json")
+        if any(diff.values()):
+            raise RuntimeError(
+                f"{root} does not match the pinned {pinned.name}; see verification_pinned.json"
+            )
+        logger.info("dataset matches the pinned manifest %s", pinned.name)
+        if not manifest_path.exists():
+            write_manifest(actual, manifest_path)
+
     if manifest_path.exists():
         diff = compare_manifests(read_manifest(manifest_path), actual)
         write_json({"manifest": str(manifest_path), **diff}, out_dir / "verification.json")

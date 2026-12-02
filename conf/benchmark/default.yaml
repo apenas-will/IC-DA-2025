@@ -1,0 +1,27 @@
+# Pipelines of the benchmark (DRAFT until the protocol freeze).
+# regime A: full feature set (classical best effort); regime B: matched input X_d with
+# d in protocol.n_qubits, identical for every model of a fold.
+run_name: main
+levels: [region, channel]
+pipelines:
+  # --- regime A: classical, one model per learning principle ---
+  - {model: dummy, regime: A}
+  - {model: logreg, regime: A}
+  - {model: lda, regime: A}
+  - {model: gnb, regime: A}
+  - {model: knn, regime: A}
+  - {model: svm_rbf, regime: A}
+  - {model: rf, regime: A}
+  - {model: lgbm, regime: A}
+  - {model: mlp, regime: A}
+  # --- regime B: quantum models and their same-principle classical pairs ---
+  - {model: qsvm_iqp, regime: B}
+  - {model: qsvm_product, regime: B}
+  - {model: qsvm_projected, regime: B}
+  - {model: svm_rbf, regime: B}
+  - {model: svm_laplacian, regime: B}
+  - {model: vqc, regime: B, d: [4, 8]}
+  - {model: vqc_noent, regime: B, d: [4, 8]}
+  - {model: mlp_matched, regime: B, d: [4, 8]}
+  - {model: fourier_surrogate, regime: B, d: [4, 8]}
+  - {model: logreg, regime: B}

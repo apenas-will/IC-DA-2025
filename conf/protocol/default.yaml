@@ -1,0 +1,17 @@
+# Common protocol for every model (classical and quantum). DRAFT until docs/protocol.md is
+# frozen (stage 4); values marked (proposed) need the user's confirmation at the freeze.
+schema_version: 1
+tasks: [AD_CN, FTD_CN, AD_FTD]        # primary; secondary (classical only): DEM_CN, MULTI
+outer:
+  n_splits: 5
+  n_repeats: 10
+inner:
+  n_splits: 3
+  criterion: auc                      # pooled inner-OOF subject-level AUC
+train_epochs_per_subject: 20          # K (proposed); class-balanced: K_c = round(K * n_max / n_c)
+level: region                         # spatial level of the matched regime (proposed primary)
+n_qubits: [4, 6, 8, 10]               # d of the matched-input regime
+transforms:
+  log10: [relpow_, ratio_]            # applied before scaling (proposed; confirm after EDA)
+clip: 3.0
+labels: real                          # real | permuted (feasibility runs only)

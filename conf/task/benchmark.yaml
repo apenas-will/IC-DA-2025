@@ -1,0 +1,5 @@
+# @package _global_
+# Nested-CV benchmark of every pipeline on the shared protocol, then consolidation.
+#   python -m adeeg task=benchmark experiment=feasibility     # permuted labels, timing
+task:
+  name: benchmark

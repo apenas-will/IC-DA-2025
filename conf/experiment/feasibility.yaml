@@ -1,0 +1,15 @@
+# @package _global_
+# Stage 3.5: exercise every pipeline on PERMUTED labels to measure time per fold and
+# check the mechanics (predictions must sit at chance). Never uses real labels.
+#   python -m adeeg task=benchmark experiment=feasibility
+experiment:
+  name: feasibility
+protocol:
+  labels: permuted
+  tasks: [AD_CN]
+  outer:
+    n_splits: 5
+    n_repeats: 1
+  n_qubits: [4, 8]
+benchmark:
+  run_name: feasibility-permuted
