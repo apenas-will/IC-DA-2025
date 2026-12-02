@@ -1,4 +1,4 @@
-# Pre-specified comparisons (docs/protocol.md section 1 and 11). DRAFT until the freeze.
+# Pre-specified comparisons (docs/protocol.md sections 1 and 11), frozen with protocol v1.0.
 # A pipeline is addressed by model / regime / level / d. Differences are A - B.
 run_name: ${benchmark.run_name}
 metric: subject_auc            # fold-level metric of the paired test
@@ -31,6 +31,10 @@ families:
          b: {model: vqc_noent, regime: B, level: region, d: 8}}
       - {name: iqp_vs_rbf_d4, a: {model: qsvm_iqp, regime: B, level: region, d: 4},
          b: {model: svm_rbf, regime: B, level: region, d: 4}}
+      - {name: iqp_vs_rbf_d6, a: {model: qsvm_iqp, regime: B, level: region, d: 6},
+         b: {model: svm_rbf, regime: B, level: region, d: 6}}
+      - {name: iqp_vs_rbf_d10, a: {model: qsvm_iqp, regime: B, level: region, d: 10},
+         b: {model: svm_rbf, regime: B, level: region, d: 10}}
       - {name: iqp_vs_rbf_channel, a: {model: qsvm_iqp, regime: B, level: channel, d: 8},
          b: {model: svm_rbf, regime: B, level: channel, d: 8}}
       - {name: rbf_channel_vs_region, a: {model: svm_rbf, regime: B, level: channel, d: 8},

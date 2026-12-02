@@ -1,13 +1,13 @@
 # HANDOFF: state of the work and instructions for the next session
 
-AUTOPILOT: blocked
-NOT_BEFORE: 2026-12-02 09:05
+AUTOPILOT: on
+NOT_BEFORE: 2026-12-03 09:05
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on` and the
      current time (America/Sao_Paulo) is at or after NOT_BEFORE. Autonomous sessions update
      NOT_BEFORE when the next step can only happen later (e.g. next morning's server window). -->
 
-Last updated: 2026-12-02 ~10:20 (interactive session; server windows 1-2 done; BrainLat ready; waiting for the freeze)
+Last updated: 2026-12-02 ~10:35 (interactive session; protocol frozen; main batch launched on the server)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -37,11 +37,17 @@ Last updated: 2026-12-02 ~10:20 (interactive session; server windows 1-2 done; B
 
 ## Stop conditions (autonomous sessions)
 
-Set `AUTOPILOT: blocked`, write the questions under "Open questions for the user", commit, and
-end the session when:
-- the next step is **freezing `docs/protocol.md`** (end of stage 4) or anything that evaluates
-  models on outer folds with real labels (stages 5–7). Stages 2, 3, 3.5 (permuted labels only)
-  and 4 (EDA + protocol *draft*) may run autonomously;
+The protocol was **frozen by the user on 2026-12-02** (tag `protocol-v1.0`); the main batch
+(`queues/benchmark_main.txt`, real labels) was launched on the server the same morning.
+Autonomous sessions may now: check/pull the server batch, run `task=stats`/`task=figures` on the
+Mac from the pulled outputs, relaunch the same queue if it died (resumable), and draft
+`docs/results.md`. Set `AUTOPILOT: blocked`, write the questions under "Open questions for the
+user", commit, and end the session when:
+- the internal results (benchmark + stats + permutations + robustness + figures) are pulled and
+  drafted in `docs/results.md`: the **external test (`queues/external_main.txt`) waits for the
+  user** to review the internal analysis;
+- anything would change `src/` or `conf/` in a way that affects results (a protocol deviation:
+  only the user decides; log it in protocol §14). Pure tooling/docs fixes are fine;
 - a decision belongs to the user and has no sensible pre-agreed default;
 - something is broken in a way that risks data or results (e.g. manifest mismatch).
 
@@ -148,21 +154,24 @@ end the session when:
 - [x] **Server window 2** (2026-12-02 09:40-10:15): pull, compare_runs (Mac vs server, and on
       identical inputs via `queues/crossmachine_macfeat.txt`), timings in `docs/feasibility.md`,
       low-passed scale-free caches prepared on the server (`queues/prepare_main.txt`).
-- [ ] **Protocol freeze (USER ONLY)**: the user reviews `docs/protocol.md` section 15 (M = 68,
-      K = 20, region level, d = 8, log10, ROPE +-0.05 with MDE ~0.12-0.16, AUC as hypothesis
-      metric) and approves. Then `git tag protocol-v1.0` and launch `queues/benchmark_main.txt`
-      on the server. Autonomous sessions STOP here (set `AUTOPILOT: blocked`) once the server
-      windows above are done.
+- [x] **Protocol freeze** (user, 2026-12-02 ~10:30): all §15 proposals approved; protocol
+      v1.0, tag `protocol-v1.0`; `queues/benchmark_main.txt` launched on the server.
+- [ ] **Server window (2026-12-03, 09:00-11:45)**: `scripts/remote.sh status`; if the batch
+      died, relaunch the same queue (resumable; never `sync-code` with src/conf changes);
+      `scripts/remote.sh pull`. The pulled run is in `results/server/remote/benchmark/main/`
+      (+ stats, permutation, robustness, figures dirs). Also rsync the server's canonical
+      feature cache if a Mac re-analysis needs it (`data/features/ds004504/feat-3c4ad4ba6c34`).
+- [ ] **Stages 5-8 write-up** on the Mac: check `stats` outputs (H1 Holm, H2 Holm,
+      exploratory BH, ROPE posteriors, observed sigma_d and MDE), figures; draft
+      `docs/results.md` (classical results vs literature, Q-vs-C pairs, channel vs region,
+      robustness, limitations incl. power). Then STOP (blocked) for the user's review.
+- [ ] **External test (USER decides when)**: `queues/external_main.txt` on the server after the
+      user reviewed the internal results.
 
 ## Open questions for the user
 
-- Freeze `docs/protocol.md` (section 15): confirm or change M = 68, K = 20, region level as
-  primary, d = 8 as primary, log10 of relative powers/ratios, ROPE +-0.05 AUC (MDE ~0.12-0.16),
-  subject-level AUC as the hypothesis metric (BA co-primary).
-- New items in section 15 added on 2026-12-02 (all implemented as defaults, to confirm or
-  revert): common 40-Hz low-pass; scale-free features (no aperiodic offset, trace-normalized
-  covariances); permutation tests on the H1 pair (SVM-RBF 1000, QSVM-IQP 500); external pool
-  and inclusion (>= 15 valid epochs); external age-matched and per-site analyses.
+- None blocking. After the internal results: review `docs/results.md`, then authorize the
+  external BrainLat test (`queues/external_main.txt`).
 
 ## Log (append one line per session)
 
@@ -174,3 +183,6 @@ end the session when:
   amplitude gap by file type -> scale-free features); common 40-Hz low-pass; task=external
   with age-matched/per-site/full-pool analyses; protocol section 15 extended. Next: the freeze
   (user only).
+- 2026-12-02 interactive (~10:30): user approved the freeze ("Pode seguir"); protocol v1.0 +
+  stats config completed (exploratory IQP vs RBF at d = 6 and 10, as the protocol lists);
+  tag `protocol-v1.0`; main batch launched on the server.

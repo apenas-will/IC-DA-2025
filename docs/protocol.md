@@ -1,8 +1,11 @@
-# Analysis protocol: DRAFT v0.9 (not frozen)
+# Analysis protocol: v1.0 (frozen 2026-12-02, git tag `protocol-v1.0`)
 
-> Status: **draft**. It is frozen (v1.0, git tag `protocol-v1.0`) by the user before any model is
-> evaluated on outer folds with real labels. Items marked **[confirm]** need that decision; §15
-> lists them. Everything else describes what the code (`adeeg`) already implements.
+> Status: **frozen**. The user approved every proposal of §15 on 2026-12-02, before any model
+> was evaluated on outer folds with real labels (the only model runs before the freeze were
+> the feasibility checks on permuted labels, `docs/feasibility.md`). The code and
+> configuration of the tag implement this document; `queues/benchmark_main.txt` refuses to
+> run on any other `src/` or `conf/`. Every later change is logged in §14 with its date and
+> whether it was made before or after seeing real outer-fold results.
 
 ## 1. Question and hypotheses
 
@@ -12,8 +15,8 @@ identical? Everything else means: data, folds, training epochs, input vector, tu
 aggregation rule and threshold.
 
 - **H1 (primary, one per task t ∈ {AD×CN, FTD×CN, AD×FTD})**: compares QSVM with the IQP
-  fidelity kernel at d = 8 qubits **[confirm d]** against SVM with the RBF kernel on the same
-  X_d. Region-level features **[confirm level]**, PCA reduction, same 30-configuration grid.
+  fidelity kernel at d = 8 qubits against SVM with the RBF kernel on the same
+  X_d. Region-level features, PCA reduction, same 30-configuration grid.
   - H0: equal subject-level AUC.
   - Holm correction across the 3 tasks.
 - **H2 (secondary, pre-specified, per task)**: compares the VQC (data re-uploading, d = 8)
@@ -43,7 +46,7 @@ aggregation rule and threshold.
 1. The 19 channels are put in a fixed order and given the standard 10-20 montage.
 2. EEGLAB `boundary` events become `BAD_boundary` annotations covering onset ± 1 s.
 3. Common average reference.
-4. **Common low-pass [confirm]**: zero-phase FIR (firwin), passband to 40 Hz, stopband from
+4. **Common low-pass**: zero-phase FIR (firwin), passband to 40 Hz, stopband from
    45 Hz, applied identically to every dataset. Both ds004504 and BrainLat arrive with an
    effective ~45 Hz edge, but BrainLat's noise floor above 50 Hz is 15–60 dB higher, which
    would shift the complexity features (computed on the full 0–125 Hz band at 250 Hz). No
@@ -53,7 +56,7 @@ aggregation rule and threshold.
 6. Non-overlapping 4-s epochs, greedily packed between BAD segments.
 7. Rejection if any channel's peak-to-peak exceeds median + 5·MAD (per subject and channel),
    exceeds 500 µV, or falls below 1 µV.
-8. **Fixed pool of M = 68 epochs per subject [confirm]**, evenly spaced in time. M is the
+8. **Fixed pool of M = 68 epochs per subject**, evenly spaced in time. M is the
    fewest valid epochs of any subject (sub-003, 5.1 min). External data use the same M
    (`preprocess.pool.policy=fixed`, target 68): min(68, valid epochs) per subject.
 
@@ -78,7 +81,7 @@ All features are computed per pool epoch.
   - `region`: 117 features, with 5 ROIs, hemispheric asymmetry and connectivity summaries.
   - `cov`: OAS covariance matrices per epoch (broadband, α, β), trace-normalized, for the
     Riemannian baseline only (regime A).
-- **Scale-free feature set [confirm]** (`features.scale_free: true`): no feature depends on
+- **Scale-free feature set** (`features.scale_free: true`): no feature depends on
   the absolute amplitude, which is set by amplifier, electrodes and preprocessing. BrainLat's
   patient files and control files differ ~4× in amplitude (median channel SD 4.4–5.3 vs
   1.3 µV in both sites, aligned with file type and hence with group), while ds004504's AD and
@@ -102,7 +105,7 @@ literature comparison.
   - Selection criterion: pooled inner-OOF subject-level AUC. Ties go to the earliest (most
     regularized) configuration.
 - **Training epochs**:
-  - K = 20 per subject **[confirm]**, class-balanced: K_c = round(K·n_max/n_c), with no class
+  - K = 20 per subject, class-balanced: K_c = round(K·n_max/n_c), with no class
     weights.
   - The draw is seeded by (subject, repetition), so it is identical across tasks, folds and
     models.
@@ -111,7 +114,7 @@ literature comparison.
 ## 7. Input chain (fitted on training epochs only; refitted in every inner fold)
 
 1. Median imputation.
-2. log10 of relative powers and ratios **[confirm after EDA]**.
+2. log10 of relative powers and ratios.
 3. StandardScaler.
 4. Regime B only:
    - PCA(d);
@@ -175,14 +178,14 @@ In regime B, all models of a fold receive the identical X_d.
    - Variance factor 1/50 + n_test/n_train, df = 49.
    - Estimate: mean Δ with its corrected t interval.
 2. **Bayesian reading of the same model** (`baycomp`): P(Q > C), P(ROPE), P(C > Q), with
-   **ROPE ±0.05 AUC [confirm]**.
+   **ROPE ±0.05 AUC**.
    - Equivalence is claimed only if P(ROPE) ≥ 0.95; otherwise the result is "inconclusive".
 3. **Secondary uncertainty**: stratified subject-cluster bootstrap (≥ 5000 replicates), with
    metrics computed per repetition and then averaged.
 4. **Above chance**: subject-level label permutation of the full nested pipeline (1 × 5 folds).
    - p = (b+1)/(m+1).
    - m = 1000 for the classical member of H1 (SVM-RBF, region, d = 8) and 500 for the
-     primary quantum model (QSVM-IQP, region, d = 8), per task **[confirm]**. A "best
+     primary quantum model (QSVM-IQP, region, d = 8), per task. A "best
      classical model" cannot be picked without outer results (the inner CV selects
      hyperparameters within a model, not across models), so the permuted pipelines are the
      pre-specified H1 pair.
@@ -216,7 +219,7 @@ In regime B, all models of a fold receive the identical X_d.
     common 40-Hz low-pass (§3.4), 250 Hz, 4-s epochs, rejection;
   - pool: the development M (68), `min(68, valid epochs)` per subject. BrainLat recordings
     are short and uneven (AD AR median 5.6 min, minimum 2.4 min; bvFTD minimum 1.2 min), so
-    an external subject enters the test only with **≥ 15 valid epochs (60 s) [confirm]**;
+    an external subject enters the test only with **≥ 15 valid epochs (60 s)**;
     exclusions are listed in `external_exclusions.json`. Sensitivity: subjects with the full
     pool of 68 epochs only;
   - the same features (schema and parameters).
@@ -256,7 +259,7 @@ The exact kernel must reproduce the run's own AUC; the feasibility check gave 0.
 Any change after the freeze is logged here with its date, reason and whether it was made
 before or after seeing real outer-fold results.
 
-## 15. Decisions to confirm at the freeze
+## 15. Decisions confirmed at the freeze (2026-12-02)
 
 | item | proposal | rationale |
 |---|---|---|
@@ -264,7 +267,7 @@ before or after seeing real outer-fold results.
 | K (training epochs per subject) | 20 | ~1.1k training epochs per fold; full benchmark ≈ 50 CPU-h on the Mac, VQC two-thirds of it (`docs/feasibility.md`) |
 | primary level for H1/H2 | region | PCA on 380 channel features is dominated by redundant power features |
 | primary d | 8 qubits | middle of {4, 6, 8, 10}; typical of the QML literature |
-| log10 transform | relative powers and ratios | right-skewed (EDA to confirm) |
+| log10 transform | relative powers and ratios | right-skewed; log10 reduced the skew of all 51 relpow/ratio features (EDA) |
 | ROPE | ±0.05 AUC | the practically relevant difference; ±0.02 is unreachable at n ≈ 52–65. Note: the MDE is ≈ 0.12–0.16, so equivalence at ±0.05 needs small, consistent paired differences |
 | hypothesis metric | subject-level AUC (BA co-primary) | threshold-free; fold-level BA moves in coarse ~7-point steps |
 | common low-pass | FIR, pass 40 Hz / stop 45 Hz, both datasets (§3.4) | BrainLat's noise floor above 50 Hz is 15–60 dB above ds004504's; complexity features would differ by device, not by diagnosis. Effect on ds004504: complexity medians −2 to −4 %, spectral features unchanged |

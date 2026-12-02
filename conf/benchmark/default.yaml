@@ -1,4 +1,4 @@
-# Pipelines of the benchmark (DRAFT until the protocol freeze).
+# Pipelines of the benchmark (frozen with docs/protocol.md v1.0, tag protocol-v1.0).
 # regime A: full feature set (classical best effort); regime B: matched input X_d with
 # d in protocol.n_qubits, identical for every model of a fold.
 run_name: main
