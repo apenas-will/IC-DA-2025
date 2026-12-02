@@ -57,7 +57,8 @@ def check_unlocked(cfg: DictConfig) -> None:
 def external_config(cfg: DictConfig, pool_size: int) -> DictConfig:
     """The development config with the external dataset and the development pool size."""
     ds = OmegaConf.load(get_project_root() / "conf" / "dataset" / f"{cfg.external.dataset}.yaml")
-    ext = OmegaConf.merge(cfg, {"dataset": ds})
+    ext = OmegaConf.create(OmegaConf.to_container(cfg, resolve=False))  # not struct
+    ext.dataset = ds
     ext.preprocess.pool = {"policy": "fixed", "target": int(pool_size)}
     return ext
 

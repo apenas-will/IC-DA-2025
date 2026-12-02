@@ -1,0 +1,60 @@
+{
+  "pipelines": {
+    "logreg-A-region-dall-3fc7ec40": {
+      "model": "logreg",
+      "regime": "A",
+      "level": "region",
+      "d": null
+    },
+    "riemann_ts-A-cov-dall-5116b14b": {
+      "model": "riemann_ts",
+      "regime": "A",
+      "level": "cov",
+      "d": null
+    },
+    "svm_rbf-B-region-d8-fff0bf55": {
+      "model": "svm_rbf",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    },
+    "qsvm_iqp-B-region-d8-fa10400f": {
+      "model": "qsvm_iqp",
+      "regime": "B",
+      "level": "region",
+      "d": 8
+    }
+  },
+  "settings": {
+    "seed": 20261201,
+    "k": 20,
+    "inner_splits": 3,
+    "clip": 3.0,
+    "log_prefixes": [
+      "relpow_",
+      "ratio_"
+    ],
+    "device": "auto",
+    "labels": "permuted"
+  },
+  "development_features": "/Users/will/Documents/IC Stuff/IC-DA-2025/data/features/ds004504/feat-3c4ad4ba6c34",
+  "external_features": "/Users/will/Documents/IC Stuff/IC-DA-2025/data/features/brainlat/feat-694b19e605f6",
+  "feature_sha256": {
+    "development:cov": "bebe2078bbc29d7b6f1af48d72822923aa9adede4a5829a2a53f2b318233c5c1",
+    "development:region": "27986c0e40a892e6343bbe7d8f35d2b03008913ee6a24513a4f7f45e0e7dfce2",
+    "external:cov": "c94b58f0cc8d8a95f75f0a9c822305ea80bbc21693017671bdb6a141b2598a92",
+    "external:region": "a4cbff06ab19db919a1ad496a1dcd2f366222c8da92ec9a330ccb7df3bdbf565"
+  },
+  "pool_size": 68,
+  "external": {
+    "dataset": "brainlat",
+    "run_name": "external-permuted-smoke",
+    "n_reps": 2,
+    "n_boot": 200,
+    "age_caliper": 3.0,
+    "min_epochs": 15,
+    "internal_run": null,
+    "protocol_tag": "protocol-v1.0",
+    "unlock": false
+  }
+}
