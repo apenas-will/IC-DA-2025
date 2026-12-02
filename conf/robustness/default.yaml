@@ -1,0 +1,9 @@
+# Shots / noise sensitivity of the primary quantum configuration (docs/protocol.md section 13).
+source_run: main
+pipeline: {model: qsvm_iqp, regime: B, level: region, d: 8}
+shots: [1024, 8192]
+depolarizing: [0.001, 0.005, 0.01]   # PennyLane DepolarizingChannel p, every qubit, every layer
+readout_error: 0.01
+max_reps: 10           # shots on all repetitions
+noise_reps: 2          # density-matrix noise on the first 2 repetitions (memory/time)
+n_jobs: 2              # density matrices of ~1.2k samples at 8 qubits need ~2 GB per worker

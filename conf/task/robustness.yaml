@@ -1,0 +1,4 @@
+# @package _global_
+#   python -m adeeg task=robustness robustness.source_run=main
+task:
+  name: robustness

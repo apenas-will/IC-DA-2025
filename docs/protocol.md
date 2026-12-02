@@ -195,7 +195,11 @@ In regime B, all models of a fold receive the identical X_d.
   No recalibration in the primary analysis.
 - Reported: the internal → external drop per model family.
 
-## 13. Robustness (primary quantum configuration only, q ≤ 8)
+## 13. Robustness (primary quantum configuration only, q ≤ 8; `task=robustness`)
+
+Each fold's chosen hyperparameters, training subsample and input chain are rebuilt exactly.
+The exact kernel must reproduce the run's own AUC; the feasibility check gave 0.486 vs
+0.486. Shots are applied on all repetitions and density-matrix noise on the first 2.
 
 - **Shots**: 1024 and 8192, using Binomial(s, K_ij)/s on the exact kernel. This is the
   distribution of the compute–uncompute estimator.

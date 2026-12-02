@@ -20,6 +20,7 @@ defaults:
   - benchmark: default
   - stats: default
   - permutation: default
+  - robustness: default
   - task: preflight
   - optional experiment: null
   # Logging is configured by adeeg itself (console + run.log per run).

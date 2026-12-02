@@ -78,9 +78,10 @@ end the session when:
 - Riemannian tangent-space baseline added (`riemann_ts`, `cov` level, OAS covariances broadband/alpha/beta);
   features recomputed -> current cache `data/features/ds004504/feat-97189d71de99/` (3.4 min).
 - Robustness models ready (`adeeg.models.quantum.noise`: binomial shot noise, local depolarizing
-  density-matrix IQP validated vs PennyLane default.mixed, readout approximation). A `task=robustness`
-  runner (re-evaluate the primary config's chosen hyperparameters per fold with noisy kernels) is
-  still to be written (after the main run exists).
+  density-matrix IQP validated vs PennyLane default.mixed, readout approximation) and
+  `task=robustness` (rebuilds each fold exactly; the exact kernel reproduced the run's AUC on the
+  feasibility outputs; ~2 h for the full design on 2 workers). Also `task=figures` (forest plot,
+  fold AUC, ROC, AUC vs qubits, kernel concentration) verified on feasibility outputs.
 - BrainLat harmonization ready (`adeeg.data.harmonize.nearest_channel_map`: Biosemi128 -> 19
   channels, one-to-one, <= ~16 mm). Download needs `synapseclient` (add to environment.yml) and
   the user's `SYNAPSE_AUTH_TOKEN`; dataset config + external-test task still to be written.

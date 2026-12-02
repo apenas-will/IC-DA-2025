@@ -8,3 +8,6 @@ python -m adeeg task=stats benchmark.run_name=main
 @8h python -m adeeg task=permutation permutation.task=AD_CN permutation.n_perm=500 compute.n_jobs=8
 @8h python -m adeeg task=permutation permutation.task=FTD_CN permutation.n_perm=500 compute.n_jobs=8
 @8h python -m adeeg task=permutation permutation.task=AD_FTD permutation.n_perm=500 compute.n_jobs=8
+# Robustness of the primary quantum configuration, then figures
+@6h python -m adeeg task=robustness robustness.source_run=main
+python -m adeeg task=figures benchmark.run_name=main
