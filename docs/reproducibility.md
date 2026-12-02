@@ -100,3 +100,22 @@ relaunched rather than restarted from scratch.
 Before the first full batch, the smoke experiment runs on both machines and
 their predictions are compared at a tolerance of 1e-6. A difference that
 changes decisions is investigated before anything long is launched.
+
+## 6. Autopilot (unattended continuation)
+
+`HANDOFF.md` (repo root) holds the current state, the rules set by the user, the stop conditions
+and the ordered next steps. Every session, interactive or not, reads it first and updates it
+before ending.
+
+`scripts/autopilot/run.sh` is run hourly by a launchd job (`scripts/autopilot/install.sh`;
+`install.sh uninstall` removes it). It starts a headless Claude Code session (permission mode
+`auto`, project-command allowlist, `git push` denied) only when:
+
+- `HANDOFF.md` says `AUTOPILOT: on`;
+- `logs/autopilot/PAUSE` does not exist;
+- no other autopilot run holds the lock;
+- no Claude session wrote to this project's transcripts in the last 20 minutes.
+
+Autonomous sessions stop and set `AUTOPILOT: blocked` (questions in `HANDOFF.md`) before freezing
+the protocol or evaluating anything on outer folds with real labels. Logs go to
+`logs/autopilot/` (`runner.log`, one `run-*.log` per session).

@@ -57,9 +57,10 @@ They are launched detached and checked the next morning (`scripts/remote.sh`,
 conf/            Hydra configuration (dataset, tasks, experiments)
 src/adeeg/       the package (data, preprocessing, features, protocol, models, evaluation, stats)
 tests/           pytest suite
-scripts/         remote.sh (Mac side), server/ (queue runner), export_lock.sh
+scripts/         remote.sh (Mac side), server/ (queue runner), autopilot/, export_lock.sh
 queues/          command queues for the server batches
 docs/            literature review, protocol, reproducibility, results
+HANDOFF.md       current state, rules and next steps for the next (possibly autonomous) session
 locks/           exact environment per machine
 legacy/          frozen pre-rework notebooks (reference only)
 data/, results/  not versioned (except small result summaries)
