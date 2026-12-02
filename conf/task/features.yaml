@@ -1,0 +1,6 @@
+# @package _global_
+# Per-epoch features (pool epochs) at channel and region level.
+#   python -m adeeg task=features
+task:
+  name: features
+force: false

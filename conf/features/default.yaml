@@ -1,0 +1,41 @@
+# Feature extraction (checkpoint-1 catalog, docs/literature_review.md R1).
+# Every value here is part of the cache key of data/features/<dataset>/<key>/.
+schema_version: 1
+families: [spectral, aperiodic, complexity, connectivity]
+epochs: pool              # pool = the fixed M epochs per subject used for modeling
+welch:
+  seg_s: 2.0              # 2-s Hann segments, 50% overlap -> 3 segments per 4-s epoch, 0.5 Hz bins
+  overlap: 0.5
+bands:                    # [low, high) Hz; no gamma (weak evidence; BrainLat is low-passed at 40 Hz)
+  delta: [1.0, 4.0]
+  theta: [4.0, 8.0]
+  alpha1: [8.0, 10.5]
+  alpha2: [10.5, 13.0]
+  beta1: [13.0, 20.0]
+  beta2: [20.0, 30.0]
+total_band: [1.0, 40.0]   # denominator of relative power
+ratios:                   # sum(numerator band powers) / sum(denominator band powers)
+  theta_alpha: [[theta], [alpha1, alpha2]]
+  slow_fast: [[delta, theta], [alpha1, alpha2, beta1, beta2]]
+  theta_beta: [[theta], [beta1, beta2]]
+iaf_range: [6.0, 14.0]    # individual alpha frequency: peak and centre of gravity
+aperiodic:                # FOOOF 'fixed' mode; range avoids both filter edges (0.5 Hz HP, 40-45 Hz LP)
+  freq_range: [2.0, 35.0]
+  max_n_peaks: 4
+  peak_width_limits: [1.0, 12.0]
+  min_peak_height: 0.1
+  # Fits below this R^2 become NaN (imputed in-fold later). Single 4-s epochs give
+  # noisy spectra (3 Welch segments; median R^2 ~0.85 on ds004504), so the usual 0.9
+  # for whole-recording spectra would discard most fits for noise, not misfit; 0.5
+  # only removes gross failures (<5%). Chosen on fit quality alone, without labels.
+  min_r2: 0.5
+complexity:
+  sampen_order: 2         # tolerance r = 0.2 * SD (antropy default)
+  permen_order: 3
+  higuchi_kmax: 10
+connectivity:             # orthogonalized amplitude-envelope correlation (AEC-c)
+  aec_bands:
+    alpha: [8.0, 13.0]
+    beta: [13.0, 30.0]
+asymmetry_features: [relpow_delta, relpow_theta, relpow_alpha1, relpow_alpha2, relpow_beta1,
+                     relpow_beta2, iaf_peak, iaf_cog, ap_exponent]

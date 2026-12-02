@@ -15,6 +15,7 @@ defaults:
   - _self_
   - dataset: ds004504
   - preprocess: default
+  - features: default
   - task: preflight
   - optional experiment: null
   # Logging is configured by adeeg itself (console + run.log per run).

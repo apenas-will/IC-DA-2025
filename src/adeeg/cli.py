@@ -33,6 +33,7 @@ TASKS: dict[str, str] = {
     "preflight": "adeeg.preflight:run",
     "download": "adeeg.data.download:run",
     "preprocess": "adeeg.preprocess.task:run",
+    "features": "adeeg.features.task:run",
 }
 
 # Must happen at import time: Hydra resolves `${adeeg_path:...}` and

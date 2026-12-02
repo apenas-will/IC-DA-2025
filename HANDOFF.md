@@ -4,7 +4,7 @@ AUTOPILOT: on
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on`. -->
 
-Last updated: 2026-12-01 (interactive session, stage 2 done, stage 3 starting)
+Last updated: 2026-12-01 (interactive session, stage 3 done, stage 3.5 starting)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -60,6 +60,13 @@ end the session when:
   median 11-14 %, no group difference (Kruskal p = 0.40). Group PSD shows the expected AD slowing
   (theta up, alpha down and slower) and FTD intermediate. M = 68 is the proposed value for the
   protocol (user to confirm at the freeze).
+- Stage 3 done: `python -m adeeg task=features` -> `data/features/ds004504/feat-37a6c251728d/`
+  (`channel.parquet` 5984 x 380 features, `region.parquet` 5984 x 117; `features.csv` lists
+  name/level/family). 3.5 min on the Mac (aperiodic dominates CPU). QC in
+  `results/qc/feat-37a6c251728d/`. Aperiodic R^2 threshold lowered to 0.5 (single-epoch spectra are
+  noisy; median R^2 0.85) -> NaN max 13.6 % (channel) / 1.3 % (region), imputed in-fold.
+  Group medians match the literature (AD: theta up, alpha down, IAF 8.3 vs 9.8 Hz, steeper 1/f,
+  lower posterior alpha AEC-c; FTD close to CN spectrally).
 - Server: not bootstrapped yet.
 
 ## Next steps (in order; tick when done, add a log line below)
@@ -72,7 +79,7 @@ end the session when:
       BAD, robust PTP rejection median + 5·MAD per subject/channel, absolute ceiling, flat floor,
       fixed evenly spaced pool of M epochs). Tests on synthetic data. Run on all 88. QC table +
       group PSD figure. Propose M (min valid epochs across subjects, target ≤ 75).
-- [ ] **Stage 3: features** (`adeeg.features.*`, `task=features`): Welch 2-s Hann 50% within
+- [x] **Stage 3: features** (`adeeg.features.*`, `task=features`): Welch 2-s Hann 50% within
       4-s epochs; relative band power (bands above, denominator 1–40 Hz); ratios; IAF (peak and
       centre of gravity 6–14 Hz); aperiodic (fooof fixed, 2–35 Hz, R² kept, poor fits → NaN);
       complexity (antropy: SampEn m=2 r=0.2·SD, PermEn order 3, LZC median-binarized, Higuchi
