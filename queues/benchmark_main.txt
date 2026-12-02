@@ -1,13 +1,23 @@
 # Full benchmark with REAL labels. Launch ONLY after docs/protocol.md is frozen
 # (git tag protocol-v1.0) by the user. Resumable: relaunching skips finished units.
+# The first two steps refuse to run unless the code and configuration are exactly the
+# frozen ones (HEAD contains the tag and src/ conf/ are unchanged since it).
+!git merge-base --is-ancestor protocol-v1.0 HEAD
+!git diff --quiet protocol-v1.0 HEAD -- src conf
 !python -m adeeg task=preflight preflight.require_device=cuda preflight.require_dataset=true
 !python -m adeeg task=download download.verify_only=true
+# Cached: recomputed only if the frozen preprocessing/feature config differs from the cache.
+!@1h python -m adeeg task=preprocess compute.n_jobs=8
+!@2h python -m adeeg task=features compute.n_jobs=8
 @20h python -m adeeg task=benchmark benchmark.run_name=main compute.n_jobs=8
 python -m adeeg task=stats benchmark.run_name=main
-# Permutation tests (protocol 11.4): primary quantum model per task (500) ...
+# Permutation tests (protocol 11.4): the H1 pair per task, quantum 500, classical 1000.
 @8h python -m adeeg task=permutation permutation.task=AD_CN permutation.n_perm=500 compute.n_jobs=8
 @8h python -m adeeg task=permutation permutation.task=FTD_CN permutation.n_perm=500 compute.n_jobs=8
 @8h python -m adeeg task=permutation permutation.task=AD_FTD permutation.n_perm=500 compute.n_jobs=8
+@4h python -m adeeg task=permutation permutation.task=AD_CN permutation.pipeline.model=svm_rbf permutation.n_perm=1000 compute.n_jobs=8
+@4h python -m adeeg task=permutation permutation.task=FTD_CN permutation.pipeline.model=svm_rbf permutation.n_perm=1000 compute.n_jobs=8
+@4h python -m adeeg task=permutation permutation.task=AD_FTD permutation.pipeline.model=svm_rbf permutation.n_perm=1000 compute.n_jobs=8
 # Robustness of the primary quantum configuration, then figures
 @6h python -m adeeg task=robustness robustness.source_run=main
 python -m adeeg task=figures benchmark.run_name=main

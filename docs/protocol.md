@@ -173,8 +173,11 @@ In regime B, all models of a fold receive the identical X_d.
    metrics computed per repetition and then averaged.
 4. **Above chance**: subject-level label permutation of the full nested pipeline (1 × 5 folds).
    - p = (b+1)/(m+1).
-   - m = 1000 for the best classical model (chosen by inner CV) and 500 for the primary
-     quantum model.
+   - m = 1000 for the classical member of H1 (SVM-RBF, region, d = 8) and 500 for the
+     primary quantum model (QSVM-IQP, region, d = 8), per task **[confirm]**. A "best
+     classical model" cannot be picked without outer results (the inner CV selects
+     hyperparameters within a model, not across models), so the permuted pipelines are the
+     pre-specified H1 pair.
 5. **Power**:
    - Minimum detectable effect ≈ 1.49·σ_d.
    - Pre-freeze estimate from the feasibility run (`docs/feasibility.md`): null σ_d ≈ 0.11, so
@@ -248,3 +251,7 @@ before or after seeing real outer-fold results.
 | log10 transform | relative powers and ratios | right-skewed (EDA to confirm) |
 | ROPE | ±0.05 AUC | the practically relevant difference; ±0.02 is unreachable at n ≈ 52–65. Note: the MDE is ≈ 0.12–0.16, so equivalence at ±0.05 needs small, consistent paired differences |
 | hypothesis metric | subject-level AUC (BA co-primary) | threshold-free; fold-level BA moves in coarse ~7-point steps |
+| common low-pass | FIR, pass 40 Hz / stop 45 Hz, both datasets (§3.4) | BrainLat's noise floor above 50 Hz is 15–60 dB above ds004504's; complexity features would differ by device, not by diagnosis. Effect on ds004504: complexity medians −2 to −4 %, spectral features unchanged |
+| external pool | min(68, valid epochs) per BrainLat subject | BrainLat recordings are ~5–6 min (≈ 75–85 candidate epochs) |
+| permutation tests | the H1 pair: SVM-RBF (1000) and QSVM-IQP (500), region, d = 8, per task | a "best classical model" cannot be chosen without outer results |
+| external confounds | age-matched subset (±3 y) and per-site AUC as secondary external results | BrainLat AD is ~5 y older and ~5 y less educated than its HC |
