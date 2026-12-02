@@ -55,6 +55,21 @@ def _rz(angle: torch.Tensor) -> torch.Tensor:
     return torch.stack([torch.stack([e, zero], -1), torch.stack([zero, e.conj()], -1)], -2)
 
 
+def cnot_ring_permutation(n_qubits: int) -> np.ndarray:
+    """Gather index equivalent to CNOT(0,1) CNOT(1,2) ... CNOT(q-1,0) (applied in order;
+    a single CNOT(0,1) for two qubits). psi_out = psi_in[:, perm]."""
+    size = 2**n_qubits
+    perm = np.arange(size)
+    if n_qubits < 2:
+        return perm
+    pairs = [(0, 1)] if n_qubits == 2 else [(k, (k + 1) % n_qubits) for k in range(n_qubits)]
+    y = np.arange(size)
+    for c, t in pairs:
+        f = y ^ (((y >> (n_qubits - 1 - c)) & 1) << (n_qubits - 1 - t))
+        perm = perm[f]
+    return perm
+
+
 class VQC(nn.Module):
     def __init__(self, n_qubits: int, n_layers: int, entangle: bool = True):
         super().__init__()
@@ -67,6 +82,7 @@ class VQC(nn.Module):
             (torch.arange(2**n_qubits)[:, None] >> torch.arange(n_qubits - 1, -1, -1)[None, :]) & 1
         )
         self.register_buffer("signs", signs.float())  # (2^q, q), wire 0 = MSB
+        self.register_buffer("ring", torch.as_tensor(cnot_ring_permutation(n_qubits)))
 
     def expectations(self, x: torch.Tensor) -> torch.Tensor:
         n, q = x.shape
@@ -74,12 +90,14 @@ class VQC(nn.Module):
         psi[(slice(None),) + (0,) * q] = 1.0
         for layer in range(self.n_layers):
             for k in range(q):
-                psi = _apply_1q(psi, _ry(self.w_in[layer, k] * x[:, k]), k)
-                psi = _apply_1q(psi, _ry(self.theta[layer, k, 0]), k)
-                psi = _apply_1q(psi, _rz(self.theta[layer, k, 1]), k)
+                # RY(w x) then RY(theta0) share an axis: one RY(w x + theta0); then RZ(theta1).
+                # The fused per-sample 2x2 gate is one tensor contraction instead of three.
+                angle = self.w_in[layer, k] * x[:, k] + self.theta[layer, k, 0]
+                gate = _rz(self.theta[layer, k, 1]) @ _ry(angle)
+                psi = _apply_1q(psi, gate, k)
             if self.entangle and q > 1:
-                for k in range(q):
-                    psi = _cnot(psi, k, (k + 1) % q) if q > 2 or k == 0 else psi
+                # The CNOT ring is a permutation of basis states: one gather per layer.
+                psi = psi.reshape(n, -1)[:, self.ring].reshape((n,) + (2,) * q)
         probs = (psi.abs() ** 2).reshape(n, -1)
         return probs @ self.signs  # (n, q) <Z_k>
 
