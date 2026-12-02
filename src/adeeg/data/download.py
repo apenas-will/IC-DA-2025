@@ -109,9 +109,16 @@ def run(cfg: DictConfig, out_dir: Path) -> dict[str, list[str]]:
         if not pinned_versions.exists():
             table.to_csv(pinned_versions, sep="\t", index=False)
             logger.info("pinned %d Synapse file versions in %s", len(table), pinned_versions)
-        participants = brainlat_participants(root, dict(ds.groups))
+        unavailable: list[str] = []
+        participants = brainlat_participants(root, dict(ds.groups), unavailable)
         participants.to_csv(root / ds.participants_file, sep="\t", index=False)
-        logger.info("wrote %s (%d subjects)", ds.participants_file, len(participants))
+        (root / "unavailable_recordings.txt").write_text("".join(f"{s}\n" for s in unavailable))
+        logger.info(
+            "wrote %s (%d subjects; %d recordings without data)",
+            ds.participants_file,
+            len(participants),
+            len(unavailable),
+        )
     elif not opts.verify_only:
         raise ValueError(f"unknown dataset source {source!r}")
 

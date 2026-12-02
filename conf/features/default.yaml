@@ -2,6 +2,13 @@
 # Every value here is part of the cache key of data/features/<dataset>/<key>/.
 schema_version: 1
 families: [spectral, aperiodic, complexity, connectivity, covariance]
+# Scale-free feature set: no feature may depend on the absolute amplitude, which is set by
+# the amplifier, electrodes and preprocessing rather than by the brain. BrainLat's patient
+# and control files differ ~4x in amplitude (by file type, i.e. by group; ds004504's AD and
+# CN do not differ), so a scale-dependent feature would separate them by artefact.
+# true: drop the aperiodic offset; trace-normalize the covariance matrices.
+# Every other feature is invariant to a gain by construction.
+scale_free: true
 epochs: pool              # pool = the fixed M epochs per subject used for modeling
 welch:
   seg_s: 2.0              # 2-s Hann segments, 50% overlap -> 3 segments per 4-s epoch, 0.5 Hz bins

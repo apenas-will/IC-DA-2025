@@ -11,11 +11,21 @@ from __future__ import annotations
 import numpy as np
 
 
-def covariances(epochs: np.ndarray) -> np.ndarray:
-    """(E, C, T) -> (E, C, C) OAS-shrunk covariance matrices."""
+def covariances(epochs: np.ndarray, normalize: str | None = None) -> np.ndarray:
+    """(E, C, T) -> (E, C, C) OAS-shrunk covariance matrices.
+
+    normalize="trace" divides each matrix by its trace / C (mean channel variance), which
+    removes the absolute amplitude scale (device and pipeline dependent) and keeps the
+    spatial structure; the matrices stay symmetric positive definite.
+    """
     from pyriemann.estimation import Covariances
 
-    return Covariances("oas").fit_transform(np.asarray(epochs, dtype=np.float64))
+    cov = Covariances("oas").fit_transform(np.asarray(epochs, dtype=np.float64))
+    if normalize == "trace":
+        cov = cov / (np.trace(cov, axis1=1, axis2=2) / cov.shape[1])[:, None, None]
+    elif normalize is not None:
+        raise ValueError(f"unknown covariance normalization {normalize!r}")
+    return cov
 
 
 def upper_triangle(matrices: np.ndarray, prefix: str, channels: list[str]) -> dict[str, np.ndarray]:

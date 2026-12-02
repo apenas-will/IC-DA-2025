@@ -113,7 +113,23 @@ def _pick(table: pd.DataFrame, id_col: str, subject: str, site: str) -> pd.Serie
     return rows.iloc[0] if len(rows) == 1 else None
 
 
-def brainlat_participants(root: Path, groups: dict[str, str]) -> pd.DataFrame:
+def eeglab_data_available(path: Path) -> bool:
+    """True if the EEGLAB file carries its data or its referenced .fdt file exists.
+
+    BrainLat released 14 HC (CL) recordings as a .set header without the .fdt data file.
+    """
+    import scipy.io as sio
+
+    m = sio.loadmat(path, squeeze_me=True, struct_as_record=False, variable_names=["EEG", "data"])
+    data = m["EEG"].data if "EEG" in m else m.get("data")
+    if isinstance(data, str):
+        return (path.parent / data).exists() or path.with_suffix(".fdt").exists()
+    return data is not None
+
+
+def brainlat_participants(
+    root: Path, groups: dict[str, str], unavailable: list[str] | None = None
+) -> pd.DataFrame:
     """Build a BIDS-like participants.tsv for the BrainLat recordings on disk.
 
     Group and site come from the folder of each recording (<group>/<site>/sub-*/eeg), which
@@ -121,6 +137,8 @@ def brainlat_participants(root: Path, groups: dict[str, str]) -> pd.DataFrame:
     inconsistencies (bvFTD: sub-20009 listed twice with different values, sub-20011 not
     listed; the bvFTD cognition CSV has `id` instead of `path`): a subject with several rows
     keeps the row whose path/id names its site, otherwise its values are left missing.
+    Recordings without data (`eeglab_data_available`) are left out and their ids appended
+    to `unavailable`.
     """
     rows = []
     for code in groups:
@@ -131,6 +149,11 @@ def brainlat_participants(root: Path, groups: dict[str, str]) -> pd.DataFrame:
         id_cog = next(c for c in cog.columns if c.replace("_", " ").lower() == "id eeg")
         for f in sorted((root / code).glob("*/sub-*/eeg/*_eeg.set")):
             subject, site = f.parent.parent.name, f.parents[2].name
+            if not eeglab_data_available(f):
+                logger.warning("%s (%s/%s): no EEG data in the release", subject, code, site)
+                if unavailable is not None:
+                    unavailable.append(subject)
+                continue
             row = {"participant_id": subject, "Group": code, "site": site}
             d = _pick(demo, id_demo, subject, site)
             if d is not None:

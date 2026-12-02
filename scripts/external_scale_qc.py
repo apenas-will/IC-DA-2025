@@ -37,7 +37,7 @@ def one(dataset_cfg, pp, subject: str) -> dict:
         source_montage=dataset_cfg.get("source_montage"),
     )
     x = raw.get_data() * 1e6
-    tag = re.sub(r"^s\d+_sub-\d+_|_eeg\.set$", "", path.name)
+    tag = re.sub(r"^(s\d+_)?sub-\w+?_|_eeg\.set$", "", path.name)
     return {
         "dataset": dataset_cfg.name,
         "subject": subject,

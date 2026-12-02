@@ -137,3 +137,35 @@ def test_connectivity_summaries():
     np.testing.assert_allclose(ch["aecc_alpha_strength"], 0.5)
     for key in ("global", "frontal", "posterior", "interhemispheric"):
         np.testing.assert_allclose(reg[f"aecc_alpha__{key}"], 0.5)
+
+
+def test_scale_free_features_are_invariant_to_a_gain():
+    """Every feature kept with scale_free=true is unchanged when the signal is scaled x4
+    (BrainLat's patient and control files differ ~4x in amplitude)."""
+    from adeeg.features.covariance import covariances
+
+    n = len(T)
+    x = np.stack([_colored_noise(1.5, n, SF, rng) + np.sin(2 * np.pi * 9.5 * T) for _ in range(3)])
+    epochs = np.stack([x, x[::-1]])  # (2 epochs, 3 channels, T)
+
+    def features(e):
+        freqs, psd = welch_psd(e, SF, 2.0, 0.5)
+        out = relative_powers(freqs, psd, BANDS, [1, 40])
+        out |= ratios(freqs, psd, BANDS, {"theta_alpha": [["theta"], ["alpha1", "alpha2"]]})
+        out |= alpha_frequency(freqs, psd, 6.0, 14.0)
+        ap = aperiodic_params(freqs, psd, [2.0, 35.0], 4, [1.0, 12.0], 0.1, 0.5)
+        out |= {k: v for k, v in ap.items() if k != "ap_offset"}
+        out |= complexity_features(e, 2, 3, 10)
+        out["cov"] = covariances(e, "trace")
+        return out
+
+    a, b = features(epochs), features(4.0 * epochs)
+    for key in a:
+        np.testing.assert_allclose(a[key], b[key], rtol=1e-6, atol=1e-9, err_msg=key)
+    # ... while the offset and the raw covariances do depend on the gain.
+    freqs, psd = welch_psd(epochs, SF, 2.0, 0.5)
+    off = aperiodic_params(freqs, psd, [2.0, 35.0], 4, [1.0, 12.0], 0.1, 0.5)["ap_offset"]
+    psd4 = welch_psd(4.0 * epochs, SF, 2.0, 0.5)[1]
+    off4 = aperiodic_params(freqs, psd4, [2.0, 35.0], 4, [1.0, 12.0], 0.1, 0.5)["ap_offset"]
+    np.testing.assert_allclose(off4 - off, np.log10(16.0), atol=1e-6)
+    assert not np.allclose(covariances(epochs), covariances(4.0 * epochs))

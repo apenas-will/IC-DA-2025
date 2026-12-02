@@ -75,9 +75,12 @@ def extract_subject(
         per_channel |= alpha_frequency(freqs, psd, *fc["iaf_range"])
     timings["spectral"] = time.perf_counter() - t0
 
+    scale_free = bool(fc.get("scale_free", False))
     if "aperiodic" in families:
         t0 = time.perf_counter()
         per_channel |= aperiodic_params(freqs, psd, **fc["aperiodic"])
+        if scale_free:  # the offset is log10 absolute power: device/pipeline dependent
+            per_channel.pop("ap_offset")
         timings["aperiodic"] = time.perf_counter() - t0
 
     if "complexity" in families:
@@ -89,7 +92,8 @@ def extract_subject(
     cov: dict[str, np.ndarray] = {}
     if "covariance" in families:
         t0 = time.perf_counter()
-        cov |= upper_triangle(covariances(epochs), "cov_broad", channels)
+        norm = "trace" if scale_free else None
+        cov |= upper_triangle(covariances(epochs, norm), "cov_broad", channels)
         timings["covariance"] = time.perf_counter() - t0
     if "connectivity" in families or "covariance" in families:
         t0 = time.perf_counter()
@@ -97,7 +101,11 @@ def extract_subject(
             band_raw = raw.copy().filter(lo, hi, verbose="error")  # continuous, before epoching
             band_epochs = extract(band_raw.get_data() * 1e6, onsets, epoch_len)
             if "covariance" in families:
-                cov |= upper_triangle(covariances(band_epochs), f"cov_{band}", channels)
+                cov |= upper_triangle(
+                    covariances(band_epochs, "trace" if scale_free else None),
+                    f"cov_{band}",
+                    channels,
+                )
             if "connectivity" in families:
                 band_raw.apply_hilbert(envelope=False, verbose="error")
                 analytic = extract(band_raw.get_data(), onsets, epoch_len)
