@@ -18,7 +18,7 @@ protocol) and are not reused.
 | stage | content | status |
 |---|---|---|
 | 0 | scaffolding, environment, server tooling | done |
-| 1 | literature review (`docs/literature_review.md`) | in progress |
+| 1 | literature review (`docs/literature_review.md`, matrix, BibTeX, datasets) | done, awaiting checkpoint decisions |
 | 2 | download + preprocessing | download implemented |
 | 3–8 | features, EDA + protocol freeze, classical and quantum benchmarks, statistics, figures | planned |
 
