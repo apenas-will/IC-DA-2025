@@ -45,6 +45,9 @@ dependencies:
       # conda-forge build lags behind PyPI, hence pip.
       - pennylane>=0.40
       - autorank>=1.2
+      # BrainLat (external test set) is distributed through Synapse; the client
+      # reads SYNAPSE_AUTH_TOKEN from .env and is used only by task=download.
+      - synapseclient>=4.4
       - -e .
 
 # Minimum versions only. The exact resolution of each machine is frozen in

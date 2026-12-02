@@ -15,7 +15,16 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR"
-if [[ -f .env ]]; then set -a; source <(grep -E '^ADEEG_REMOTE(_DIR)?=' .env); set +a; fi
+# Read the two settings literally: no `source` (bash 3.2 cannot source a process
+# substitution) and no tilde expansion (~ must expand on the server, not here).
+if [[ -f .env ]]; then
+    while IFS='=' read -r key value; do
+        case "$key" in
+            ADEEG_REMOTE) [[ -n "${ADEEG_REMOTE:-}" ]] || ADEEG_REMOTE="$value" ;;
+            ADEEG_REMOTE_DIR) [[ -n "${ADEEG_REMOTE_DIR:-}" ]] || ADEEG_REMOTE_DIR="$value" ;;
+        esac
+    done < <(grep -E '^ADEEG_REMOTE(_DIR)?=' .env)
+fi
 
 REMOTE="${ADEEG_REMOTE:?set ADEEG_REMOTE (ssh alias) in .env}"
 REMOTE_DIR="${ADEEG_REMOTE_DIR:-~/IC-DA-2025}"
@@ -31,11 +40,12 @@ case "${1:-}" in
             command -v conda || ls -d ~/miniconda3 ~/anaconda3 ~/miniforge3 2>/dev/null || echo 'conda not on PATH'"
         ;;
     sync-code)
-        # Code and git history only. Data and results never travel this way;
+        # Code and git history only. Data and results never travel this way (Mac
+        # shards on the server would make resumable runs skip their units);
         # --delete does not touch excluded paths on the server.
         "${SSH[@]}" "mkdir -p $REMOTE_DIR"
         rsync -az --delete \
-            --exclude '/data/' --exclude '/results/runs/' --exclude '/results/server/' \
+            --exclude '/data/' --exclude '/results/' \
             --exclude '/logs/' --exclude '.env' --exclude '__pycache__/' \
             --exclude '.pytest_cache/' --exclude '.ruff_cache/' --exclude '.DS_Store' \
             ./ "$REMOTE:$REMOTE_DIR/"
@@ -49,16 +59,19 @@ case "${1:-}" in
         remote "bash scripts/server/status.sh ${2:-}"
         ;;
     pull)
-        mkdir -p results/server
-        rsync -az "$REMOTE:$REMOTE_DIR/results/server/" results/server/
+        # Into results/server/ only, never over the Mac's own results: batch logs
+        # in results/server/batches/, a mirror of the server's results/ summaries in
+        # results/server/remote/ (compare with scripts/compare_runs.py).
+        mkdir -p results/server/batches results/server/remote
+        rsync -az "$REMOTE:$REMOTE_DIR/results/server/" results/server/batches/
         # Small summaries only; prediction shards stay on the server unless asked.
-        rsync -az --prune-empty-dirs \
+        rsync -az --prune-empty-dirs --exclude '/server/' \
             --include '*/' --include 'stats/**' --include 'splits/**' \
             --include 'subject_predictions.parquet' --include 'run_info.yaml' \
             --include 'resolved_config.yaml' --include '*.json' --include '*.csv' \
             --include 'figures/**' --exclude '*' \
-            "$REMOTE:$REMOTE_DIR/results/" results/ || true
-        echo "pulled into results/"
+            "$REMOTE:$REMOTE_DIR/results/" results/server/remote/ || true
+        echo "pulled into results/server/{batches,remote}/"
         ;;
     run)
         shift; remote "$*"
