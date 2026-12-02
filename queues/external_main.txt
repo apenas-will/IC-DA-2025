@@ -1,0 +1,10 @@
+# Frozen external test on BrainLat with REAL labels (protocol section 12). Launch ONLY after
+# (1) the protocol freeze (tag protocol-v1.0) and (2) the internal analysis (benchmark_main:
+# benchmark, stats, permutations) has been written up and committed. Runs once.
+# BrainLat raw data are copied from the Mac (rsync data/raw/brainlat); no Synapse token here.
+!git merge-base --is-ancestor protocol-v1.0 HEAD
+!git diff --quiet protocol-v1.0 HEAD -- src conf
+!git diff --quiet HEAD -- src conf
+!python -m adeeg task=download dataset=brainlat download.verify_only=true
+!python -m adeeg task=download download.verify_only=true
+@12h python -m adeeg task=external external.unlock=true external.internal_run=main compute.n_jobs=8
