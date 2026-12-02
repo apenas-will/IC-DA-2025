@@ -1,13 +1,13 @@
 # HANDOFF: state of the work and instructions for the next session
 
-AUTOPILOT: on
+AUTOPILOT: blocked
 NOT_BEFORE: 2026-12-02 09:05
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on` and the
      current time (America/Sao_Paulo) is at or after NOT_BEFORE. Autonomous sessions update
      NOT_BEFORE when the next step can only happen later (e.g. next morning's server window). -->
 
-Last updated: 2026-12-02 morning (interactive session; server bootstrapped; BrainLat downloading; waiting for the freeze)
+Last updated: 2026-12-02 ~10:20 (interactive session; server windows 1-2 done; BrainLat ready; waiting for the freeze)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -85,46 +85,38 @@ end the session when:
   `task=robustness` (rebuilds each fold exactly; the exact kernel reproduced the run's AUC on the
   feasibility outputs; ~2 h for the full design on 2 workers). Also `task=figures` (forest plot,
   fold AUC, ROC, AUC vs qubits, kernel concentration) verified on feasibility outputs.
-- BrainLat harmonization ready (`adeeg.data.harmonize.nearest_channel_map`: Biosemi128 -> 19
-  channels, one-to-one, <= ~16 mm). Download needs `synapseclient` (add to environment.yml) and
-  the user's `SYNAPSE_AUTH_TOKEN`; dataset config + external-test task still to be written.
 - Note: MNE 1.13 warns that montage `standard_1020` will be removed in 1.14 (use
   `colin27_1020`); the lock pins 1.13.2, so nothing breaks now.
 - Stage 4 draft done: `notebooks/01_eda.ipynb` (executed; outputs in `results/eda/`) and
   `docs/protocol.md` draft v0.9. EDA: sex differs AD vs CN (p = 0.02), age n.s.; AD vs CN 68/117
   region features FDR < .05, FTD vs CN 17/117, AD vs FTD 0/117; log10 reduces skew of all 51
   relpow/ratio features; 193 feature pairs |rho| > 0.9; ICC(1) median 0.69, AEC-c ~0.12-0.16.
-- 2026-12-02: **common 40-Hz low-pass** added to preprocessing (schema 2, both datasets;
-  BrainLat's >50 Hz noise floor is 15-60 dB above ds004504's). New caches on the Mac:
-  `data/interim/ds004504/prep-85b6a4ca9687` (M = 68 still; rejection Kruskal p = 0.37) and
-  `data/features/ds004504/feat-d93b1fab9bc5` (complexity medians -2 to -4 %, spectral
-  unchanged). The feasibility outputs in `results/benchmark/feasibility-*` were made with the
-  previous caches (no low-pass); timings/null checks are unaffected.
-- Server bootstrapped 2026-12-02 (host `server-root`, 28 threads, 31 GB, **RTX 4000 Ada 20 GB**,
-  ~77 GB free disk; torch 2.15 CUDA 13.4). Server conda env is **`adeeg`** (set in the
-  server-only `~/IC-DA-2025/.env`: `ADEEG_ENV_NAME=adeeg`); the server's `ic-da-2025` env
-  belongs to the old project - never touch it. Batch `results/server/bootstrap-20261202-090806`
-  runs on the code synced at 09:08 (commit `920f2b2`-era, **no low-pass**) so that its
-  feasibility run is comparable with the Mac's. **Do not `sync-code` while a batch runs**
-  (later steps would import the new code).
-- The server is **shared** (other users run e.g. a Unity editor; free RAM can drop to ~6 GB).
-  Our workers take ~1.5 GB each; keep `compute.n_jobs=8` at most and check `free -g` first.
-- Cross-machine check 1 (features): identical except 1-3 % of aperiodic-fit entries (FOOOF
-  optimizer path; `docs/reproducibility.md`). The server's feature cache is canonical for
-  server runs; run manifests now store `feature_sha256`. Model-level check:
-  `queues/crossmachine_macfeat.txt` (server feasibility on the Mac's features, copied to
-  `~/IC-DA-2025/data/features_mac/`); launch it right after the bootstrap batch, BEFORE the
-  next sync-code (it needs the old, no-low-pass code to find cache key feat-97189d71de99).
-- BrainLat: `SYNAPSE_AUTH_TOKEN` is in the Mac `.env`. `python -m adeeg task=download
-  dataset=brainlat` -> `data/raw/brainlat/` (AD 35, bvFTD 19, HC 46; ~10 GB), versions pinned in
-  `conf/manifests/brainlat-2026-12-02.synapse.tsv`. Probe facts: Biosemi 128 (A1..D32), 512 Hz,
-  average reference, no events, ~5-6 min, effective ~45 Hz edge. AD/FTD files are
-  `s6_*_rs-HEP_eeg.set` (single file), HC files `s6_*_rs_eeg.set+.fdt`; the two probes differ
-  ~3.7x in amplitude (AD 7.0 vs HC 1.9 uV median SD) -> check with
-  `scripts/external_scale_qc.py`; only `ap_offset` (and the Riemannian covariances) are
-  scale-dependent.
-- `task=external` implemented (`adeeg.evaluation.external`, `conf/task/external.yaml`):
-  real labels locked behind tag `protocol-v1.0` + `external.unlock=true`.
+- **2026-12-02 (interactive, server window 1+2)** - see `docs/feasibility.md`,
+  `docs/reproducibility.md`, `docs/datasets.md` (BrainLat section) and protocol §§3, 4, 12, 15:
+  - Preprocessing schema 2: **common 40-Hz low-pass** (both datasets). Features:
+    **scale-free set** (`features.scale_free: true`: no aperiodic offset, trace-normalized
+    covariances) because BrainLat's patient vs control files differ ~4x in amplitude by file
+    type. Current caches (identical keys on Mac and server): ds004504
+    `prep-85b6a4ca9687` / `feat-3c4ad4ba6c34`; BrainLat (Mac only) `prep-d0c92825a71d` /
+    `feat-694b19e605f6` (pool policy fixed 68).
+  - Server: host `server-root` (28 threads, 31 GB, RTX 4000 Ada 20 GB, ~75 GB free), conda env
+    **`adeeg`** (server-only `.env`: `ADEEG_ENV_NAME=adeeg`; the server's `ic-da-2025` env is
+    the old project's - never touch it). **Shared** with other users (free RAM can drop to
+    ~6 GB; our workers ~1.5 GB each; n_jobs <= 8). Never `sync-code` while a batch runs.
+  - Server feasibility (bootstrap batch): 9 min vs 18.8 on the Mac; VQC d=8 2.6x faster on GPU;
+    full benchmark ~3-4 h on the server. Cross-machine: features identical except 1-3 % of
+    aperiodic-fit entries (FOOOF/LAPACK); with identical inputs 27 pipelines agree to <= 1e-9
+    and only 6/3770 subject decisions flip (torch models on GPU). The server's caches are
+    canonical for server runs (`feature_sha256` in run manifests).
+  - BrainLat downloaded and pinned (`conf/manifests/brainlat-2026-12-02.{synapse.tsv,sha256}`):
+    86 usable subjects (AD 35, bvFTD 19, HC 32; 14 HC files have no data); AD older (+6.7 y) and
+    less educated than HC; durations 1.2-11 min (inclusion >= 15 valid epochs; all pass).
+    Raw copy rsynced to the server (`data/raw/brainlat`, verify with
+    `task=download dataset=brainlat download.verify_only=true`).
+  - `task=external` works end to end on permuted labels (`results/external/external-permuted-smoke`):
+    AUC at chance, CI half-width ~0.13-0.15; age-matched, per-site and full-pool AUCs.
+  - Queues: `queues/benchmark_main.txt` (after the freeze; refuses to run unless the code equals
+    the tag) and `queues/external_main.txt` (after the internal analysis).
 
 ## Next steps (in order; tick when done, add a log line below)
 
@@ -153,9 +145,9 @@ end the session when:
 - [x] **Server window 1** (2026-12-02 09:05-09:10): check, sync-code, launch
       `queues/bootstrap.txt` (env, preflight cuda, pytest OK; download/preprocess/features/
       feasibility running).
-- [ ] **Server window 2**: `status`, `pull`; `python scripts/compare_runs.py
-      results/benchmark/feasibility-permuted results/<pulled>/benchmark/feasibility-permuted`
-      (Mac vs server); record GPU VQC timings in `docs/feasibility.md`.
+- [x] **Server window 2** (2026-12-02 09:40-10:15): pull, compare_runs (Mac vs server, and on
+      identical inputs via `queues/crossmachine_macfeat.txt`), timings in `docs/feasibility.md`,
+      low-passed scale-free caches prepared on the server (`queues/prepare_main.txt`).
 - [ ] **Protocol freeze (USER ONLY)**: the user reviews `docs/protocol.md` section 15 (M = 68,
       K = 20, region level, d = 8, log10, ROPE +-0.05 with MDE ~0.12-0.16, AUC as hypothesis
       metric) and approves. Then `git tag protocol-v1.0` and launch `queues/benchmark_main.txt`
@@ -167,11 +159,18 @@ end the session when:
 - Freeze `docs/protocol.md` (section 15): confirm or change M = 68, K = 20, region level as
   primary, d = 8 as primary, log10 of relative powers/ratios, ROPE +-0.05 AUC (MDE ~0.12-0.16),
   subject-level AUC as the hypothesis metric (BA co-primary).
-- Pending, not blocking: Synapse personal access token in `.env` (`SYNAPSE_AUTH_TOKEN`) for the
-  BrainLat download (needed only at the end).
+- New items in section 15 added on 2026-12-02 (all implemented as defaults, to confirm or
+  revert): common 40-Hz low-pass; scale-free features (no aperiodic offset, trace-normalized
+  covariances); permutation tests on the H1 pair (SVM-RBF 1000, QSVM-IQP 500); external pool
+  and inclusion (>= 15 valid epochs); external age-matched and per-site analyses.
 
 ## Log (append one line per session)
 
 - 2026-12-01 interactive: stages 0–1 done; checkpoint-1 decisions; autopilot configured
   (launchd hourly, `scripts/autopilot/`); stages 2, 3, 3.5 done; stage 4 drafted (EDA,
   protocol v0.9, feasibility); stats + permutation tasks implemented. Next: server window 1.
+- 2026-12-02 interactive (09:05-10:20): server windows 1 and 2 done (bootstrap, feasibility on
+  GPU, cross-machine checks); BrainLat downloaded, pinned, QC'd (14 HC without data; 4x
+  amplitude gap by file type -> scale-free features); common 40-Hz low-pass; task=external
+  with age-matched/per-site/full-pool analyses; protocol section 15 extended. Next: the freeze
+  (user only).
