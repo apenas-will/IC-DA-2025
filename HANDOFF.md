@@ -4,7 +4,7 @@ AUTOPILOT: on
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on`. -->
 
-Last updated: 2026-12-01 (interactive session, stage 3 done, stage 3.5 starting)
+Last updated: 2026-12-01 (interactive session, stages 3.5/4 implemented; feasibility run on the Mac)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -67,7 +67,20 @@ end the session when:
   noisy; median R^2 0.85) -> NaN max 13.6 % (channel) / 1.3 % (region), imputed in-fold.
   Group medians match the literature (AD: theta up, alpha down, IAF 8.3 vs 9.8 Hz, steeper 1/f,
   lower posterior alpha AEC-c; FTD close to CN spectrally).
-- Server: not bootstrapped yet.
+- Stage 3.5 code done (commits `028fbb0`, `808fa0e`): protocol modules, model registry with
+  fixed grids, vectorized statevector simulator (validated vs PennyLane), batched torch VQC
+  (fused gates + CNOT-ring permutation: 8 qubits ~160 ms/epoch, ~7 min per unit on 1 CPU
+  thread; 4 qubits ~4.4 min), resumable runner, consolidation, `adeeg.stats`.
+  Feasibility run (permuted labels, AD_CN, 5 folds, 58 pipelines) launched on the Mac:
+  `results/benchmark/feasibility-permuted/` (log `logs/feasibility_mac.log`). When it is done:
+  check `summary.csv` (AUC must sit near 0.5), record seconds per fold per pipeline in
+  `docs/protocol.md` §15 / a feasibility note, estimate the full-benchmark budget.
+- Stage 4 draft done: `notebooks/01_eda.ipynb` (executed; outputs in `results/eda/`) and
+  `docs/protocol.md` draft v0.9. EDA: sex differs AD vs CN (p = 0.02), age n.s.; AD vs CN 68/117
+  region features FDR < .05, FTD vs CN 17/117, AD vs FTD 0/117; log10 reduces skew of all 51
+  relpow/ratio features; 193 feature pairs |rho| > 0.9; ICC(1) median 0.69, AEC-c ~0.12-0.16.
+- Server: not bootstrapped yet (first window: `scripts/remote.sh check`, `sync-code`,
+  `launch queues/bootstrap.txt`; the queue ends with the feasibility run on the GPU).
 
 ## Next steps (in order; tick when done, add a log line below)
 
@@ -86,14 +99,14 @@ end the session when:
       kmax 10); AEC-c α (8–13) and β (13–30) from band-filtered continuous signal, orthogonalized,
       symmetrized; aggregation `channel` and `region` (+ asymmetry); FEATURE_SCHEMA_VERSION in
       cache key. Tests on synthetic signals. Run on all 88. Report dims, NaN %, timings.
-- [ ] **Stage 3.5: feasibility on permuted labels**: protocol modules (`tasks`, `splits`,
+- [~] **Stage 3.5: feasibility on permuted labels** (code done; Mac run in progress): protocol modules (`tasks`, `splits`,
       `subsample`, `inputs` with in-fold PCA chain), classical models, vectorized quantum
       simulator (`statevector`, IQP/product kernels, projected kernel, batched torch VQC) with
       PennyLane equivalence tests, resumable sharded runner, `experiment=smoke`; time per fold on
       **permuted labels only**.
 - [ ] **Server window (09:00–11:45 only)**: `scripts/remote.sh check` → `sync-code` →
       `launch queues/bootstrap.txt`; next window: `status`, `pull`, cross-machine smoke check.
-- [ ] **Stage 4: EDA notebook + `docs/protocol.md` draft** → then STOP (`AUTOPILOT: blocked`)
+- [~] **Stage 4: EDA notebook + `docs/protocol.md` draft** (both drafted; finish after feasibility timings) → then STOP (`AUTOPILOT: blocked`)
       for the user to approve/freeze the protocol.
 
 ## Open questions for the user
