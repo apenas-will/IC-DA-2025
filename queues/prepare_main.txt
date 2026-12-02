@@ -1,0 +1,7 @@
+# Prepare the server for the main run (no labels used): current code, tests, and the
+# low-passed preprocessing/feature caches (schema 2) that benchmark_main.txt will read.
+!python -m adeeg task=preflight preflight.require_device=cuda preflight.require_dataset=true
+python -m pytest -q -m "not slow"
+!python -m adeeg task=download download.verify_only=true
+!@1h python -m adeeg task=preprocess compute.n_jobs=8
+!@2h python -m adeeg task=features compute.n_jobs=8

@@ -92,26 +92,36 @@ def download_folder(
     return table
 
 
+# Site of a CSV row from its `path` ("1_AD/AR") or local id ("PIB00061"): BrainLat's own
+# records map PIB ids to the AR folders and PSL ids to the CL folders.
+_SITE_MARKERS = {"AR": ("/AR", "PIB"), "CL": ("/CL", "PSL")}
+
+
+def _row_site(row: pd.Series) -> str | None:
+    text = " ".join(str(row.get(c, "")) for c in ("path", "id"))
+    for site, markers in _SITE_MARKERS.items():
+        if any(m in text for m in markers):
+            return site
+    return None
+
+
+def _pick(table: pd.DataFrame, id_col: str, subject: str, site: str) -> pd.Series | None:
+    """The single row of `subject`; with duplicates, the one whose path/id names `site`."""
+    rows = table[table[id_col] == subject]
+    if len(rows) > 1:
+        rows = rows[rows.apply(_row_site, axis=1) == site]
+    return rows.iloc[0] if len(rows) == 1 else None
+
+
 def brainlat_participants(root: Path, groups: dict[str, str]) -> pd.DataFrame:
     """Build a BIDS-like participants.tsv for the BrainLat recordings on disk.
 
     Group and site come from the folder of each recording (<group>/<site>/sub-*/eeg), which
     is unambiguous; age, sex, education and MoCA from the per-group CSVs. The CSVs have known
-    inconsistencies (e.g. bvFTD: sub-20009 listed twice with different values, sub-20011 not
-    listed): a subject with several rows keeps the row whose `path` names its site folder,
-    otherwise its demographics are left missing (logged).
+    inconsistencies (bvFTD: sub-20009 listed twice with different values, sub-20011 not
+    listed; the bvFTD cognition CSV has `id` instead of `path`): a subject with several rows
+    keeps the row whose path/id names its site, otherwise its values are left missing.
     """
-    recordings = pd.DataFrame(
-        [
-            {
-                "participant_id": f.parent.parent.name,
-                "Group": f.parents[3].name,
-                "site": f.parents[2].name,
-            }
-            for code in groups
-            for f in sorted((root / code).glob("*/sub-*/eeg/*_eeg.set"))
-        ]  # fmt: skip
-    )
     rows = []
     for code in groups:
         name = code.split("_", 1)[1]
@@ -119,28 +129,20 @@ def brainlat_participants(root: Path, groups: dict[str, str]) -> pd.DataFrame:
         cog = pd.read_csv(root / code / f"Cognition_{name}_EEG_data.csv")
         id_demo = next(c for c in demo.columns if c.replace("_", " ").lower() == "id eeg")
         id_cog = next(c for c in cog.columns if c.replace("_", " ").lower() == "id eeg")
-        for rec in recordings[recordings["Group"] == code].itertuples():
-            row = {"participant_id": rec.participant_id, "Group": code, "site": rec.site}
-            match = demo[demo[id_demo] == rec.participant_id]
-            if len(match) > 1:
-                match = match[match["path"].astype(str).str.contains(f"/{rec.site}")]
-            if len(match) == 1:
-                m = match.iloc[0]
+        for f in sorted((root / code).glob("*/sub-*/eeg/*_eeg.set")):
+            subject, site = f.parent.parent.name, f.parents[2].name
+            row = {"participant_id": subject, "Group": code, "site": site}
+            d = _pick(demo, id_demo, subject, site)
+            if d is not None:
                 row |= {
-                    "Age": m["Age"],
-                    "Gender": {0: "F", 1: "M"}.get(m["sex"]),
-                    "years_education": m["years_education"],
+                    "Age": d["Age"],
+                    "Gender": {0: "F", 1: "M"}.get(d["sex"]),
+                    "years_education": d["years_education"],
                 }
             else:
-                logger.warning("%s: no unambiguous demographics row", rec.participant_id)
-            moca = cog.loc[cog[id_cog] == rec.participant_id, "moca_total"]
-            if len(moca) > 1 and len(match) == 1:
-                moca = cog.loc[
-                    (cog[id_cog] == rec.participant_id)
-                    & cog["path"].astype(str).str.contains(f"/{rec.site}"),
-                    "moca_total",
-                ]
-            row["moca_total"] = moca.iloc[0] if len(moca) == 1 else None
+                logger.warning("%s (%s/%s): no unambiguous demographics row", subject, code, site)
+            c = _pick(cog, id_cog, subject, site)
+            row["moca_total"] = c["moca_total"] if c is not None else None
             rows.append(row)
     cols = ["participant_id", "Group", "site", "Age", "Gender", "years_education", "moca_total"]
     return pd.DataFrame(rows, columns=cols).sort_values("participant_id").reset_index(drop=True)
