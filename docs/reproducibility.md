@@ -113,6 +113,16 @@ Before the first full batch, the smoke experiment runs on both machines and
 their predictions are compared at a tolerance of 1e-6. A difference that
 changes decisions is investigated before anything long is launched.
 
+Result of the first check (2026-12-02, Mac M4 / Accelerate vs server x86 / OpenBLAS, same
+code and config): preprocessing and the cache keys are identical (same pool, same rejection);
+every feature is bitwise identical (median relative difference 1e-16) **except the aperiodic
+fits** (FOOOF's iterative peak/aperiodic optimization follows a slightly different path on
+each LAPACK): 1–3 % of the `ap_exponent`/`ap_offset`/`ap_r2` entries differ, by up to
+~0.3 SD, and 3 of 113,696 channel entries cross the R² = 0.5 NaN threshold. Hence the
+feature cache of the machine that runs a benchmark is the canonical one for that run: its
+content hashes are written to the run's `manifest.json` (`feature_sha256`), and a Mac
+re-analysis of a server run uses the server's cache (rsync `data/features/<dataset>/<key>/`).
+
 ## 6. Autopilot (unattended continuation)
 
 `HANDOFF.md` (repo root) holds the current state, the rules set by the user, the stop conditions

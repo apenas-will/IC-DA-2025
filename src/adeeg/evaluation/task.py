@@ -22,7 +22,7 @@ from adeeg.data.bids import load_participants
 from adeeg.evaluation.consolidate import consolidate
 from adeeg.evaluation.runner import LevelData, Pipeline, run_unit
 from adeeg.features.task import META, features_dir
-from adeeg.io_utils import ensure_dir, write_json
+from adeeg.io_utils import ensure_dir, sha256_of_file, write_json
 from adeeg.logging_utils import get_logger
 from adeeg.models.registry import MODELS
 from adeeg.preprocess.task import interim_dir
@@ -120,6 +120,9 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
             "settings": settings,
             "protocol": OmegaConf.to_container(cfg.protocol, resolve=True),
             "features_dir": str(feats),
+            # Content hashes: the aperiodic fits differ slightly across platforms (LAPACK),
+            # so the same config key does not guarantee the same bytes on two machines.
+            "feature_sha256": {lv: sha256_of_file(feats / f"{lv}.parquet") for lv in levels},
         },
         run_dir / "manifest.json",
     )

@@ -33,7 +33,7 @@ from adeeg.evaluation.consolidate import consolidate
 from adeeg.evaluation.runner import LevelData, run_unit
 from adeeg.evaluation.task import expand_pipelines, load_level, task_labels
 from adeeg.features.task import features_dir
-from adeeg.io_utils import ensure_dir, read_json, stable_hash, write_json
+from adeeg.io_utils import ensure_dir, read_json, sha256_of_file, stable_hash, write_json
 from adeeg.logging_utils import get_logger
 from adeeg.preprocess.task import interim_dir
 from adeeg.seeding import rng_for
@@ -177,6 +177,11 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
             "settings": settings,
             "development_features": str(dev_feats),
             "external_features": str(ext_feats),
+            "feature_sha256": {
+                f"{name}:{lv}": sha256_of_file(root / f"{lv}.parquet")
+                for name, root in (("development", dev_feats), ("external", ext_feats))
+                for lv in levels
+            },
             "pool_size": pool_size,
             "external": OmegaConf.to_container(cfg.external, resolve=True),
         },
