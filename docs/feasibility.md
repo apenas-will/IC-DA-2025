@@ -79,6 +79,29 @@ claim at ROPE ±0.05 needs small, consistent paired differences.**
 | MLP matched + surrogate | <1 |
 | **total** | **~50 CPU-h ≈ 6–7 h on 8 workers** |
 
-On the GPU server the VQC block is expected to shrink substantially; this is measured by
-the server's own feasibility run (`queues/bootstrap.txt`). The permutation tests add about
+### Measured on the GPU server (2026-12-02, `queues/bootstrap.txt`)
+
+Same design (AD_CN, permuted labels, 1 × 5 folds, 8 workers) on the server (28 threads,
+RTX 4000 Ada; VQC and MLPs on CUDA, everything else on CPU): **9 min vs 18.8 min** on the Mac
+(sum of unit times 4164 s vs 8537 s).
+
+| block | s per fold, Mac | s per fold, server | speed-up |
+|---|---|---|---|
+| VQC / VQC no-ent., d = 8 | 268–380 | 124–143 | 2.1–2.7× |
+| VQC / VQC no-ent., d = 4 | 31–39 | 29–47 | ~0.8–1.1× (too small for the GPU) |
+| QSVM IQP (d = 4 / 8) | 2.8 / 6.2–6.4 | 1.0 / 3.2–3.6 | ~2× |
+| random forest, LightGBM | 9–55 | 6–34 | 1.5–1.6× |
+| MLP (A) | 2.9–5.2 | 1.3–1.4 | 2–4× |
+| matched MLP (B) | 1.1–1.2 | 1.3–1.6 | 0.8× |
+| Riemannian tangent space (cov) | 14 (separate run) | 9.1 | 1.5× |
+
+Projected full benchmark on the server: about half the Mac's 50 CPU-h, i.e. **~3–4 h wall
+time on 8 workers**, plus the permutation tests (2–4 h). It fits one afternoon/night batch.
+
+Cross-machine agreement on this run (`scripts/compare_runs.py`): mean pooled AUC 0.423 on
+both machines (largest per-pipeline difference 0.05); subject scores differ beyond 1e-6 and
+~1.5 % of subject decisions flip. The inputs were not identical (aperiodic fits differ in
+1–3 % of entries across platforms, `docs/reproducibility.md`), and models fitted to permuted
+labels amplify small input differences. A model-level check on identical inputs
+(`queues/crossmachine_macfeat.txt`) separates the two sources. The permutation tests add about
 2–4 h for the quantum kernel (500 × 5 folds × ~6 s).
