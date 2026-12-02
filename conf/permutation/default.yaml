@@ -1,0 +1,10 @@
+# Subject-level permutation test of one pipeline (docs/protocol.md section 11.4).
+# m = 1000 for the best classical model, 500 for the primary quantum model; spread over
+# batches with start / n_perm (shards are resumable).
+name: ${permutation.task}-${permutation.pipeline.model}-${permutation.pipeline.level}-d${permutation.pipeline.d}
+task: AD_CN
+pipeline: {model: qsvm_iqp, regime: B, level: region, d: 8}
+n_perm: 500
+start: 0
+n_splits: 5
+observed_run: main          # benchmark run with real labels (repetition 0 = same 1 x 5 design)

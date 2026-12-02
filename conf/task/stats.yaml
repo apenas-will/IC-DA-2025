@@ -1,0 +1,5 @@
+# @package _global_
+# Pre-specified statistics from results/benchmark/<run_name>/subject_predictions.parquet.
+#   python -m adeeg task=stats benchmark.run_name=main
+task:
+  name: stats

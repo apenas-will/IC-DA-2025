@@ -1,0 +1,4 @@
+# @package _global_
+#   python -m adeeg task=permutation permutation.task=AD_CN permutation.n_perm=500
+task:
+  name: permutation

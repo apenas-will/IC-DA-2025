@@ -1,0 +1,44 @@
+# Pre-specified comparisons (docs/protocol.md section 1 and 11). DRAFT until the freeze.
+# A pipeline is addressed by model / regime / level / d. Differences are A - B.
+run_name: ${benchmark.run_name}
+metric: subject_auc            # fold-level metric of the paired test
+rope: 0.05
+n_boot: 5000
+alpha: 0.05
+families:
+  H1:                          # primary: Holm across tasks
+    correction: holm
+    comparisons:
+      - {name: iqp_vs_rbf, a: {model: qsvm_iqp, regime: B, level: region, d: 8},
+         b: {model: svm_rbf, regime: B, level: region, d: 8}}
+  H2:                          # secondary: Holm within the family
+    correction: holm
+    comparisons:
+      - {name: vqc_vs_fourier, a: {model: vqc, regime: B, level: region, d: 8},
+         b: {model: fourier_surrogate, regime: B, level: region, d: 8}}
+      - {name: vqc_vs_mlp_matched, a: {model: vqc, regime: B, level: region, d: 8},
+         b: {model: mlp_matched, regime: B, level: region, d: 8}}
+  exploratory:                 # BH within the family
+    correction: fdr_bh
+    comparisons:
+      - {name: iqp_vs_product, a: {model: qsvm_iqp, regime: B, level: region, d: 8},
+         b: {model: qsvm_product, regime: B, level: region, d: 8}}
+      - {name: projected_vs_rbf, a: {model: qsvm_projected, regime: B, level: region, d: 8},
+         b: {model: svm_rbf, regime: B, level: region, d: 8}}
+      - {name: iqp_vs_laplacian, a: {model: qsvm_iqp, regime: B, level: region, d: 8},
+         b: {model: svm_laplacian, regime: B, level: region, d: 8}}
+      - {name: vqc_vs_noent, a: {model: vqc, regime: B, level: region, d: 8},
+         b: {model: vqc_noent, regime: B, level: region, d: 8}}
+      - {name: iqp_vs_rbf_d4, a: {model: qsvm_iqp, regime: B, level: region, d: 4},
+         b: {model: svm_rbf, regime: B, level: region, d: 4}}
+      - {name: iqp_vs_rbf_channel, a: {model: qsvm_iqp, regime: B, level: channel, d: 8},
+         b: {model: svm_rbf, regime: B, level: channel, d: 8}}
+      - {name: rbf_channel_vs_region, a: {model: svm_rbf, regime: B, level: channel, d: 8},
+         b: {model: svm_rbf, regime: B, level: region, d: 8}}
+  relevance:                   # descriptive only: no correction, no causal claim
+    correction: none
+    comparisons:
+      - {name: iqp_vs_lgbm_full, a: {model: qsvm_iqp, regime: B, level: region, d: 8},
+         b: {model: lgbm, regime: A, level: region, d: null}}
+      - {name: iqp_vs_logreg_full, a: {model: qsvm_iqp, regime: B, level: region, d: 8},
+         b: {model: logreg, regime: A, level: region, d: null}}
