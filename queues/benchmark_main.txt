@@ -1,9 +1,11 @@
 # Full benchmark with REAL labels. Launch ONLY after docs/protocol.md is frozen
 # (git tag protocol-v1.0) by the user. Resumable: relaunching skips finished units.
-# The first two steps refuse to run unless the code and configuration are exactly the
-# frozen ones (HEAD contains the tag and src/ conf/ are unchanged since it).
+# The first three steps refuse to run unless the code and configuration are exactly the
+# frozen ones: HEAD contains the tag, src/ conf/ are unchanged since it, and the synced
+# working tree has no uncommitted change in src/ conf/ (rsync copies the Mac's files).
 !git merge-base --is-ancestor protocol-v1.0 HEAD
 !git diff --quiet protocol-v1.0 HEAD -- src conf
+!git diff --quiet HEAD -- src conf
 !python -m adeeg task=preflight preflight.require_device=cuda preflight.require_dataset=true
 !python -m adeeg task=download download.verify_only=true
 # Cached: recomputed only if the frozen preprocessing/feature config differs from the cache.
