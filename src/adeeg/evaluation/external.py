@@ -94,6 +94,41 @@ def bootstrap_auc(
     return float(lo), float(hi)
 
 
+def age_matched(
+    meta: pd.DataFrame, labels: dict[str, int], caliper: float, rng: np.random.Generator
+) -> list[str]:
+    """1:1 nearest-neighbour matching on age, without replacement, within `caliper` years.
+
+    Uses metadata only (age and the task label), never scores. Subjects of the smaller class
+    are visited in a seeded random order; each takes the closest unmatched subject of the
+    other class if it lies within the caliper.
+    """
+    m = meta.set_index("subject").loc[sorted(labels)]
+    m = m[m["age"].notna()]
+    y = pd.Series(labels).loc[m.index]
+    small = 1 if (y == 1).sum() <= (y == 0).sum() else 0
+    pool = m.loc[y != small, "age"].astype(float)
+    keep: list[str] = []
+    for s in rng.permutation(m.index[y == small].to_numpy()):
+        if pool.empty:
+            break
+        dist = (pool - float(m.loc[s, "age"])).abs()
+        j = dist.idxmin()
+        if dist[j] <= caliper:
+            keep += [s, j]
+            pool = pool.drop(j)
+    return sorted(keep)
+
+
+def _mean_auc(g: pd.DataFrame, keep: set[str]) -> float:
+    from sklearn.metrics import roc_auc_score
+
+    sel = g[g["subject"].isin(keep)]
+    if sel["label"].nunique() < 2:
+        return float("nan")
+    return float(np.mean([roc_auc_score(r["label"], r["score"]) for _, r in sel.groupby("rep")]))
+
+
 def run(cfg: DictConfig, out_dir: Path) -> Path:
     from adeeg.features import task as features_task
     from adeeg.preprocess import task as preprocess_task
@@ -121,6 +156,12 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
 
     run_dir = ensure_dir(resolve_path(cfg.paths.results) / "external" / cfg.external.run_name)
     shards = ensure_dir(run_dir / "shards")
+    sites = pd.read_csv(
+        resolve_path(ext_cfg.dataset.root) / ext_cfg.dataset.participants_file, sep="\t"
+    )[["participant_id", "site"]].rename(columns={"participant_id": "subject"})
+    ext_participants.merge(sites, on="subject", how="left").to_csv(
+        run_dir / "participants_external.csv", index=False
+    )
     settings = {
         "seed": int(cfg.seed),
         "k": int(cfg.protocol.train_epochs_per_subject),
@@ -184,6 +225,16 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
 def summarize(cfg: DictConfig, run_dir: Path) -> pd.DataFrame:
     subjects = pd.read_parquet(run_dir / "subject_predictions.parquet")
     folds = pd.read_csv(run_dir / "fold_metrics.csv")
+    meta = pd.read_csv(run_dir / "participants_external.csv")
+    matched = {}
+    for task, g in subjects.groupby("task"):
+        labels = g.groupby("subject")["label"].first().to_dict()
+        rng = rng_for(cfg.seed, "external-age-match", task)
+        matched[task] = set(age_matched(meta, labels, float(cfg.external.age_caliper), rng))
+    pd.DataFrame(
+        [{"task": t, "subject": s} for t, keep in matched.items() for s in sorted(keep)]
+    ).to_csv(run_dir / "age_matched_subjects.csv", index=False)
+    site_of = meta.set_index("subject")["site"]
     rows = []
     for (task, pid), g in subjects.groupby(["task", "pipeline_id"]):
         rng = rng_for(cfg.seed, "external-bootstrap", task, pid)
@@ -204,6 +255,12 @@ def summarize(cfg: DictConfig, run_dir: Path) -> pd.DataFrame:
                 "external_auc_ci_low": lo,
                 "external_auc_ci_high": hi,
                 "external_ba": f["subject_balanced_accuracy"].mean(),
+                "n_age_matched": len(matched[task]),
+                "external_auc_age_matched": _mean_auc(g, matched[task]),
+            }
+            | {
+                f"external_auc_site_{site}": _mean_auc(g, set(site_of.index[site_of == site]))
+                for site in sorted(site_of.dropna().unique())
             }
         )
     table = pd.DataFrame(rows)

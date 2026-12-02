@@ -7,7 +7,7 @@ NOT_BEFORE: 2026-12-02 09:05
      current time (America/Sao_Paulo) is at or after NOT_BEFORE. Autonomous sessions update
      NOT_BEFORE when the next step can only happen later (e.g. next morning's server window). -->
 
-Last updated: 2026-12-01 (interactive session; stage 3.5 done; stage 4 drafted; waiting for the freeze)
+Last updated: 2026-12-02 morning (interactive session; server bootstrapped; BrainLat downloading; waiting for the freeze)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -94,8 +94,29 @@ end the session when:
   `docs/protocol.md` draft v0.9. EDA: sex differs AD vs CN (p = 0.02), age n.s.; AD vs CN 68/117
   region features FDR < .05, FTD vs CN 17/117, AD vs FTD 0/117; log10 reduces skew of all 51
   relpow/ratio features; 193 feature pairs |rho| > 0.9; ICC(1) median 0.69, AEC-c ~0.12-0.16.
-- Server: not bootstrapped yet (first window: `scripts/remote.sh check`, `sync-code`,
-  `launch queues/bootstrap.txt`; the queue ends with the feasibility run on the GPU).
+- 2026-12-02: **common 40-Hz low-pass** added to preprocessing (schema 2, both datasets;
+  BrainLat's >50 Hz noise floor is 15-60 dB above ds004504's). New caches on the Mac:
+  `data/interim/ds004504/prep-85b6a4ca9687` (M = 68 still; rejection Kruskal p = 0.37) and
+  `data/features/ds004504/feat-d93b1fab9bc5` (complexity medians -2 to -4 %, spectral
+  unchanged). The feasibility outputs in `results/benchmark/feasibility-*` were made with the
+  previous caches (no low-pass); timings/null checks are unaffected.
+- Server bootstrapped 2026-12-02 (host `server-root`, 28 threads, 31 GB, **RTX 4000 Ada 20 GB**,
+  ~77 GB free disk; torch 2.15 CUDA 13.4). Server conda env is **`adeeg`** (set in the
+  server-only `~/IC-DA-2025/.env`: `ADEEG_ENV_NAME=adeeg`); the server's `ic-da-2025` env
+  belongs to the old project - never touch it. Batch `results/server/bootstrap-20261202-090806`
+  runs on the code synced at 09:08 (commit `920f2b2`-era, **no low-pass**) so that its
+  feasibility run is comparable with the Mac's. **Do not `sync-code` while a batch runs**
+  (later steps would import the new code).
+- BrainLat: `SYNAPSE_AUTH_TOKEN` is in the Mac `.env`. `python -m adeeg task=download
+  dataset=brainlat` -> `data/raw/brainlat/` (AD 35, bvFTD 19, HC 46; ~10 GB), versions pinned in
+  `conf/manifests/brainlat-2026-12-02.synapse.tsv`. Probe facts: Biosemi 128 (A1..D32), 512 Hz,
+  average reference, no events, ~5-6 min, effective ~45 Hz edge. AD/FTD files are
+  `s6_*_rs-HEP_eeg.set` (single file), HC files `s6_*_rs_eeg.set+.fdt`; the two probes differ
+  ~3.7x in amplitude (AD 7.0 vs HC 1.9 uV median SD) -> check with
+  `scripts/external_scale_qc.py`; only `ap_offset` (and the Riemannian covariances) are
+  scale-dependent.
+- `task=external` implemented (`adeeg.evaluation.external`, `conf/task/external.yaml`):
+  real labels locked behind tag `protocol-v1.0` + `external.unlock=true`.
 
 ## Next steps (in order; tick when done, add a log line below)
 
@@ -121,10 +142,9 @@ end the session when:
       **permuted labels only**.
 - [x] **Stage 4 drafts**: EDA notebook executed (`results/eda/`), `docs/protocol.md` draft v0.9
       (section 15 = decisions for the user), `docs/feasibility.md`.
-- [ ] **Server window 1 (09:00-11:45 only; allowed autonomously)**: `scripts/remote.sh check`
-      (confirm host, GPU, disk; whether an old ds004504 copy exists - do not use it unless it
-      matches `conf/manifests/`) -> `sync-code` -> `launch queues/bootstrap.txt` -> `status`
-      after a few minutes to confirm progress. Permuted labels only; nothing to freeze.
+- [x] **Server window 1** (2026-12-02 09:05-09:10): check, sync-code, launch
+      `queues/bootstrap.txt` (env, preflight cuda, pytest OK; download/preprocess/features/
+      feasibility running).
 - [ ] **Server window 2**: `status`, `pull`; `python scripts/compare_runs.py
       results/benchmark/feasibility-permuted results/<pulled>/benchmark/feasibility-permuted`
       (Mac vs server); record GPU VQC timings in `docs/feasibility.md`.

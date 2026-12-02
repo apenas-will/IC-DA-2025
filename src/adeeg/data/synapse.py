@@ -93,37 +93,54 @@ def download_folder(
 
 
 def brainlat_participants(root: Path, groups: dict[str, str]) -> pd.DataFrame:
-    """Build a BIDS-like participants.tsv from BrainLat's per-group CSVs.
+    """Build a BIDS-like participants.tsv for the BrainLat recordings on disk.
 
-    Columns: participant_id, Group (folder code), site (AR/CL), Age, Gender (F/M),
-    years_education, moca_total. Only subjects with an EEG recording on disk are kept.
+    Group and site come from the folder of each recording (<group>/<site>/sub-*/eeg), which
+    is unambiguous; age, sex, education and MoCA from the per-group CSVs. The CSVs have known
+    inconsistencies (e.g. bvFTD: sub-20009 listed twice with different values, sub-20011 not
+    listed): a subject with several rows keeps the row whose `path` names its site folder,
+    otherwise its demographics are left missing (logged).
     """
-    frames = []
+    recordings = pd.DataFrame(
+        [
+            {
+                "participant_id": f.parent.parent.name,
+                "Group": f.parents[3].name,
+                "site": f.parents[2].name,
+            }
+            for code in groups
+            for f in sorted((root / code).glob("*/sub-*/eeg/*_eeg.set"))
+        ]  # fmt: skip
+    )
+    rows = []
     for code in groups:
-        folder = root / code
         name = code.split("_", 1)[1]
-        demo = pd.read_csv(folder / f"Demographics_{name}_EEG_data.csv")
-        cog = pd.read_csv(folder / f"Cognition_{name}_EEG_data.csv")
-        id_col = next(c for c in demo.columns if c.replace("_", " ").lower() == "id eeg")
-        cog_id = next(c for c in cog.columns if c.replace("_", " ").lower() == "id eeg")
-        moca = next((c for c in cog.columns if c.lower() == "moca_total"), None)
-        table = demo.rename(columns={id_col: "participant_id"})
-        if moca:
-            table = table.merge(
-                cog[[cog_id, moca]].rename(columns={cog_id: "participant_id"}),
-                on="participant_id",
-                how="left",
-            )
-        table["Group"] = code
-        table["site"] = table["path"].str.split("/").str[-1]
-        frames.append(table)
-    out = pd.concat(frames, ignore_index=True)
-    out["Gender"] = out["sex"].map({0: "F", 1: "M"})
-    recordings = {p.parent.parent.name for p in root.glob("*/*/sub-*/eeg/*_eeg.set")}
-    missing = sorted(set(out["participant_id"]) - recordings)
-    if missing:
-        logger.warning("no EEG file for %d listed subjects: %s", len(missing), missing)
-    out = out[out["participant_id"].isin(recordings)]
-    cols = ["participant_id", "Group", "site", "Age", "Gender", "years_education"]
-    cols += ["moca_total"] if "moca_total" in out else []
-    return out[cols].sort_values("participant_id").reset_index(drop=True)
+        demo = pd.read_csv(root / code / f"Demographics_{name}_EEG_data.csv")
+        cog = pd.read_csv(root / code / f"Cognition_{name}_EEG_data.csv")
+        id_demo = next(c for c in demo.columns if c.replace("_", " ").lower() == "id eeg")
+        id_cog = next(c for c in cog.columns if c.replace("_", " ").lower() == "id eeg")
+        for rec in recordings[recordings["Group"] == code].itertuples():
+            row = {"participant_id": rec.participant_id, "Group": code, "site": rec.site}
+            match = demo[demo[id_demo] == rec.participant_id]
+            if len(match) > 1:
+                match = match[match["path"].astype(str).str.contains(f"/{rec.site}")]
+            if len(match) == 1:
+                m = match.iloc[0]
+                row |= {
+                    "Age": m["Age"],
+                    "Gender": {0: "F", 1: "M"}.get(m["sex"]),
+                    "years_education": m["years_education"],
+                }
+            else:
+                logger.warning("%s: no unambiguous demographics row", rec.participant_id)
+            moca = cog.loc[cog[id_cog] == rec.participant_id, "moca_total"]
+            if len(moca) > 1 and len(match) == 1:
+                moca = cog.loc[
+                    (cog[id_cog] == rec.participant_id)
+                    & cog["path"].astype(str).str.contains(f"/{rec.site}"),
+                    "moca_total",
+                ]
+            row["moca_total"] = moca.iloc[0] if len(moca) == 1 else None
+            rows.append(row)
+    cols = ["participant_id", "Group", "site", "Age", "Gender", "years_education", "moca_total"]
+    return pd.DataFrame(rows, columns=cols).sort_values("participant_id").reset_index(drop=True)

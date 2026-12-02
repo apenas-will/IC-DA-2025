@@ -1,0 +1,6 @@
+,duration_min,duration_min,duration_min,bad_s,bad_s,bad_s,n_candidates,n_candidates,n_candidates,pct_rejected,pct_rejected,pct_rejected,n_valid,n_valid,n_valid,n_pool,n_pool,n_pool
+,median,min,max,median,min,max,median,min,max,median,min,max,median,min,max,median,min,max
+group,,,,,,,,,,,,,,,,,,
+CN,13.58,12.47,16.5,8.0,0.0,92.4,199.0,158,235,12.37,3.88,37.02,174.0,133,210,68.0,68,68
+AD,13.67,5.1,21.36,4.7,0.0,58.7,199.5,75,313,10.77,0.99,24.88,171.0,68,295,68.0,68,68
+FTD,11.65,7.98,16.91,6.0,0.0,95.8,170.0,99,245,14.71,3.33,25.35,150.0,80,199,68.0,68,68

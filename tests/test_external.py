@@ -53,3 +53,17 @@ def test_real_labels_are_locked_without_tag_and_unlock():
         check_unlocked(cfg)
     cfg.protocol.labels = "permuted"
     check_unlocked(cfg)  # permuted labels are always allowed
+
+
+def test_age_matching_is_one_to_one_within_caliper():
+    from adeeg.evaluation.external import age_matched
+
+    meta = pd.DataFrame(
+        {
+            "subject": ["a1", "a2", "a3", "c1", "c2", "c3", "c4"],
+            "age": [80.0, 70.0, 60.0, 79.0, 71.5, 50.0, np.nan],
+        }
+    )
+    labels = {"a1": 1, "a2": 1, "a3": 1, "c1": 0, "c2": 0, "c3": 0, "c4": 0}
+    keep = age_matched(meta, labels, caliper=3.0, rng=np.random.default_rng(0))
+    assert keep == ["a1", "a2", "c1", "c2"]  # a3 (60) has no control within 3 y

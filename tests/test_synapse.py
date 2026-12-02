@@ -28,7 +28,11 @@ def test_brainlat_participants(tmp_path):
     _group(
         tmp_path,
         "1_AD",
-        [("1-AD/AR", "sub-30001", "AD", 1, 81), ("1-AD/CL", "sub-30002", "AD", 0, 70)],
+        [
+            ("1-AD/AR", "sub-30001", "AD", 1, 81),
+            ("1-AD/CL", "sub-30002", "AD", 0, 70),
+            ("PSL00084", "sub-30001", "AD", 0, 99),  # duplicated id: the AR row must win
+        ],
         ["sub-30001"],  # sub-30002 has no EEG file -> dropped
     )
     _group(tmp_path, "5_HC", [("HC/AR", "sub-10002", "CN", 0, 69)], ["sub-10002"])
@@ -37,6 +41,7 @@ def test_brainlat_participants(tmp_path):
     assert table["Group"].tolist() == ["5_HC", "1_AD"]
     assert table["Gender"].tolist() == ["F", "M"]
     assert table["site"].tolist() == ["AR", "AR"]
+    assert table["Age"].tolist() == [69, 81]
     assert table["moca_total"].tolist() == [20, 20]
 
 

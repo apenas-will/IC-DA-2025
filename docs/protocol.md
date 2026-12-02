@@ -192,15 +192,34 @@ In regime B, all models of a fold receive the identical X_d.
 
 ## 12. External test (BrainLat)
 
-- **Harmonization**, decided before any external result:
-  - 128 → 19 electrodes by nearest 10-20 position;
-  - common average reference;
-  - 250 Hz;
-  - effective low-pass ≤ 40 Hz;
-  - the same epoching, rejection, pool and features.
-- The models trained on all of ds004504 with the frozen configuration are applied unchanged.
-  No recalibration in the primary analysis.
-- Reported: the internal → external drop per model family.
+- **Data**: BrainLat EEG (Synapse `syn53972960`): AD 35, bvFTD 19, HC 46 (sites AR and CL),
+  Biosemi 128 channels, 512 Hz, released preprocessed (average reference, no boundary events,
+  ~5–6 min). File versions pinned in `conf/manifests/brainlat-2026-12-02.synapse.tsv`, bytes
+  in `MANIFEST.sha256`.
+- **Harmonization**, decided before any external result (`conf/dataset/brainlat.yaml`):
+  - 128 → 19 electrodes, nearest Biosemi electrode of each 10-20 position, one-to-one
+    (≤ ~16 mm; `adeeg.data.harmonize`);
+  - the development preprocessing unchanged: common average reference of the 19 channels,
+    common 40-Hz low-pass (§3.4), 250 Hz, 4-s epochs, rejection;
+  - pool: the development M (68), `min(68, valid epochs)` per subject;
+  - the same features (schema and parameters).
+- **Final models** (`task=external`): for each task, pipeline and repetition r = 0…9, the
+  training set is all ds004504 subjects of the task, with the same K-epoch subsample (seeded by
+  subject and r), inner 3-fold CV for the hyperparameters, input chain and refit as in an outer
+  fold. The BrainLat subjects of the task are the test set. No recalibration; threshold 0.
+- **Reported**: subject-level AUC and BA averaged over the 10 repetitions, 95 % CI from a
+  stratified subject bootstrap (2000 draws; the repetitions are averaged inside each draw),
+  and the internal (pooled outer-fold) → external drop per pipeline and model family.
+- **Confounds (secondary, pre-specified)**: BrainLat's AD group is older and less educated
+  than its HC group (CSV metadata: age 76.5 vs 71.4 y, education 9.3 vs 14.7 y), a larger
+  imbalance than in ds004504. The external AUC is also reported (a) on an age-matched subset
+  (1:1 nearest-neighbour matching on age within ±3 y, without replacement, made from the
+  metadata only, before scoring) and (b) by site (AR, CL). Demographics come from the
+  per-group CSVs; BrainLat's bvFTD CSV lists sub-20009 twice with different values and omits
+  sub-20011, so ambiguous rows are left missing (`adeeg.data.synapse.brainlat_participants`);
+  labels come from the recording folders and are unaffected.
+- **Lock**: real labels require the git tag `protocol-v1.0` and `external.unlock=true`; the
+  external test runs once, after the internal analysis (stages 5–7).
 
 ## 13. Robustness (primary quantum configuration only, q ≤ 8; `task=robustness`)
 

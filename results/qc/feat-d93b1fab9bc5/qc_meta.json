@@ -1,0 +1,16 @@
+{
+  "features_dir": "/Users/will/Documents/IC Stuff/IC-DA-2025/data/features/ds004504/feat-d93b1fab9bc5",
+  "n_features": {
+    "channel": 380,
+    "cov": 570,
+    "region": 117
+  },
+  "cpu_seconds_by_family": {
+    "spectral": 2.4004281668458134,
+    "aperiodic": 1007.3133779158816,
+    "complexity": 155.11049671063665,
+    "covariance": 8.79911007953342,
+    "connectivity": 61.43849487463012
+  },
+  "wall_seconds": 218.3836006670026
+}
