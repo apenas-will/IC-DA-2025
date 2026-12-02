@@ -24,6 +24,14 @@ note() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG_DIR/runner.log"; }
 grep -q '^AUTOPILOT: on' HANDOFF.md 2>/dev/null || { note "skip: HANDOFF.md not 'AUTOPILOT: on'"; exit 0; }
 [[ -f "$LOG_DIR/PAUSE" ]] && { note "skip: paused"; exit 0; }
 
+# Optional earliest start, e.g. "NOT_BEFORE: 2026-12-02 09:05" (America/Sao_Paulo), so that no
+# session is spent while the next step can only happen later (e.g. the server window).
+not_before="$(sed -n 's/^NOT_BEFORE: *//p' HANDOFF.md | head -1)"
+if [[ -n "$not_before" ]]; then
+    now_key="$(TZ=America/Sao_Paulo date '+%Y-%m-%d %H:%M')"
+    if [[ "$now_key" < "$not_before" ]]; then note "skip: NOT_BEFORE $not_before"; exit 0; fi
+fi
+
 if [[ -d "$TRANSCRIPTS" ]] && \
    [[ -n "$(find "$TRANSCRIPTS" -maxdepth 1 -name '*.jsonl' -mmin -"$ACTIVE_MINUTES" 2>/dev/null | head -1)" ]]; then
     note "skip: a Claude session was active in the last ${ACTIVE_MINUTES} min"

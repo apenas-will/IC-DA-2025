@@ -107,11 +107,14 @@ changes decisions is investigated before anything long is launched.
 and the ordered next steps. Every session, interactive or not, reads it first and updates it
 before ending.
 
-`scripts/autopilot/run.sh` is run hourly by a launchd job (`scripts/autopilot/install.sh`;
-`install.sh uninstall` removes it). It starts a headless Claude Code session (permission mode
+`scripts/autopilot/run.sh` is run hourly by `scripts/autopilot/loop.sh`, started from an interactive
+session (`nohup bash scripts/autopilot/loop.sh >/dev/null 2>&1 &`) so that it inherits that app's macOS
+permission to read `~/Documents`. A launchd job (`scripts/autopilot/install.sh`) would survive
+reboots but is denied access to `~/Documents` unless `/bin/bash` is granted Full Disk Access. The
+runner starts a headless Claude Code session (permission mode
 `auto`, project-command allowlist, `git push` denied) only when:
 
-- `HANDOFF.md` says `AUTOPILOT: on`;
+- `HANDOFF.md` says `AUTOPILOT: on` and the time is at or after its `NOT_BEFORE`;
 - `logs/autopilot/PAUSE` does not exist;
 - no other autopilot run holds the lock;
 - no Claude session wrote to this project's transcripts in the last 20 minutes.

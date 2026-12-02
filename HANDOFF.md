@@ -1,8 +1,11 @@
 # HANDOFF: state of the work and instructions for the next session
 
 AUTOPILOT: on
+NOT_BEFORE: 2026-12-02 09:05
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
-     runner (scripts/autopilot/run.sh) only starts a session when this says `on`. -->
+     runner (scripts/autopilot/run.sh) only starts a session when this says `on` and the
+     current time (America/Sao_Paulo) is at or after NOT_BEFORE. Autonomous sessions update
+     NOT_BEFORE when the next step can only happen later (e.g. next morning's server window). -->
 
 Last updated: 2026-12-01 (interactive session; stage 3.5 done; stage 4 drafted; waiting for the freeze)
 
