@@ -1,0 +1,6 @@
+# Model-level cross-machine check (run with the SAME code as the bootstrap feasibility, i.e.
+# before the next sync-code): the feasibility benchmark on the server, but reading the Mac's
+# feature cache (copied to data/features_mac/ by rsync), so that any difference from the
+# Mac's run comes from the models (BLAS, GPU float32), not from the aperiodic fits.
+!python -m adeeg task=preflight preflight.require_device=cuda
+@2h python -m adeeg task=benchmark experiment=feasibility paths.features=data/features_mac benchmark.run_name=feasibility-macfeat compute.n_jobs=8
