@@ -19,7 +19,7 @@ if conda env list | awk '{print $1}' | grep -qx "$ENV_NAME"; then
     conda env update -n "$ENV_NAME" -f environment.yml --prune
 else
     echo "creating env $ENV_NAME"
-    conda env create -f environment.yml -y
+    conda env create -n "$ENV_NAME" -f environment.yml -y
 fi
 
 conda activate "$ENV_NAME"

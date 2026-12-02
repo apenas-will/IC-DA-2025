@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Shared settings for the server scripts. Sourced, not executed.
 
+# The env name can be set per machine in the repo's .env (never synced), e.g. to
+# avoid an older env of the same name on the server.
+if [[ -z "${ADEEG_ENV_NAME:-}" && -f .env ]]; then
+    ADEEG_ENV_NAME="$(sed -n 's/^ADEEG_ENV_NAME=//p' .env | tail -n 1)"
+fi
 ENV_NAME="${ADEEG_ENV_NAME:-ic-da-2025}"
 BATCHES_DIR="${ADEEG_BATCHES_DIR:-results/server}"
 
