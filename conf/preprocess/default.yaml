@@ -1,0 +1,19 @@
+# Preprocessing of the authors' derivatives (already 0.5-45 Hz, A1-A2, ASR, ICA).
+# Every value here is part of the cache key of data/interim/<dataset>/<key>/.
+# Bump `schema_version` whenever the code changes what it produces.
+schema_version: 1
+sfreq: 250                 # resample target (signal is band-limited to 45 Hz)
+reference: average         # common average of the 19 channels (harmonization with BrainLat)
+boundary_pad_s: 1.0        # ASR discontinuities: mark onset +/- pad as BAD_boundary
+epoch_s: 4.0               # non-overlapping epochs, greedily packed between BAD segments
+rejection:
+  k_mad: 5.0               # reject if any channel's peak-to-peak > median + k * MAD (per subject, per channel)
+  abs_ptp_max_uv: 500.0    # ... or exceeds this absolute ceiling
+  flat_ptp_min_uv: 1.0     # ... or any channel is flat
+pool:
+  target: 75               # epochs per subject kept for modeling (evenly spaced in time)
+  policy: global_min       # global_min: M = min(target, fewest valid epochs of any subject)
+psd:                       # QC spectra only (features have their own settings)
+  fmin: 1.0
+  fmax: 40.0
+  seg_s: 2.0

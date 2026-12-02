@@ -26,3 +26,11 @@ groups:
   C: CN
 channels: [Fp1, Fp2, F7, F3, Fz, F4, F8, T3, C3, Cz, C4, T4, T5, P3, Pz, P4, T6, O1, O2]
 sfreq: 500
+# Scalp regions (5 ROIs) and homologous pairs for hemispheric asymmetry.
+regions:
+  frontal: [Fp1, Fp2, F7, F3, Fz, F4, F8]
+  central: [C3, Cz, C4]
+  temporal: [T3, T4, T5, T6]
+  parietal: [P3, Pz, P4]
+  occipital: [O1, O2]
+homologous_pairs: [[Fp1, Fp2], [F7, F8], [F3, F4], [C3, C4], [T3, T4], [T5, T6], [P3, P4], [O1, O2]]

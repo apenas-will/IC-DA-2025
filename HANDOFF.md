@@ -4,7 +4,7 @@ AUTOPILOT: on
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on`. -->
 
-Last updated: 2026-12-01 (interactive session, stage 2 starting)
+Last updated: 2026-12-01 (interactive session, stage 2 done, stage 3 starting)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -54,11 +54,17 @@ end the session when:
 - Data: `data/raw/ds004504` (derivatives + metadata, 93 files, MANIFEST.sha256) on the Mac.
   Facts: 19 ch, 500 Hz, min duration 5.1 min (sub-003), `boundary` annotations (durations 1–4 s;
   median 2.5–4 per subject, max 56).
+- Stage 2 done: `python -m adeeg task=preprocess` -> `data/interim/ds004504/prep-805c8685c4b3/`
+  (cleaned raw FIFs + `epochs.parquet`), QC in `results/qc/prep-805c8685c4b3/`. 88 subjects in
+  24 s. Pool M = 68 epochs/subject (policy global_min; limited by sub-003, 5.1 min). Rejection
+  median 11-14 %, no group difference (Kruskal p = 0.40). Group PSD shows the expected AD slowing
+  (theta up, alpha down and slower) and FTD intermediate. M = 68 is the proposed value for the
+  protocol (user to confirm at the freeze).
 - Server: not bootstrapped yet.
 
 ## Next steps (in order; tick when done, add a log line below)
 
-- [ ] **Stage 2: preprocessing** (`adeeg.data.bids`, `adeeg.preprocess.{load,epochs,qc}`,
+- [x] **Stage 2: preprocessing** (`adeeg.data.bids`, `adeeg.preprocess.{load,epochs,qc}`,
       `task=preprocess`): derivatives → 19 ch in fixed order, montage standard_1020, `boundary`
       → `BAD_boundary` padded ±1 s, common average reference (harmonization with BrainLat),
       resample 250 Hz, store cleaned continuous raw per subject (needed for AEC-c band filtering

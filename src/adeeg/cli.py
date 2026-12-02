@@ -32,6 +32,7 @@ logger = get_logger(__name__)
 TASKS: dict[str, str] = {
     "preflight": "adeeg.preflight:run",
     "download": "adeeg.data.download:run",
+    "preprocess": "adeeg.preprocess.task:run",
 }
 
 # Must happen at import time: Hydra resolves `${adeeg_path:...}` and

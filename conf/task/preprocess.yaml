@@ -1,0 +1,7 @@
+# @package _global_
+# Derivatives -> cleaned continuous recordings + epoch index + QC.
+#   python -m adeeg task=preprocess
+#   python -m adeeg task=preprocess experiment=smoke
+task:
+  name: preprocess
+force: false   # recompute even if the cache for this configuration is complete
