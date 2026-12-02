@@ -26,6 +26,8 @@ dist/
 # shards and server logs. Small text summaries that state what was found
 # (results/stats/*.csv, results/splits/*.json, figures) are versioned.
 /results/runs/
+/results/benchmark/*/shards/
+/results/permutation/*/perm=*/
 /results/server/
 /results/**/*.parquet
 /logs/

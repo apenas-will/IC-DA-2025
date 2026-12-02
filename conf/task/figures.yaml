@@ -1,0 +1,4 @@
+# @package _global_
+#   python -m adeeg task=figures benchmark.run_name=main
+task:
+  name: figures
