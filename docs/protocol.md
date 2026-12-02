@@ -67,8 +67,8 @@ All features are computed per pool epoch.
   the 1–40 Hz total. No gamma.
 - **Ratios**: θ/α, (δ+θ)/(α+β), θ/β.
 - **IAF**: peak and centre of gravity, 6–14 Hz.
-- **Aperiodic**: FOOOF, fixed mode, 2–35 Hz. Exponent, offset and R² are kept; fits with
-  R² < 0.5 become NaN.
+- **Aperiodic**: FOOOF, fixed mode, 2–35 Hz. Exponent and R² are kept; fits with R² < 0.5
+  become NaN. The offset is **not** used (scale-free feature set, below).
 - **Complexity**: SampEn (m = 2, r = 0.2·SD), PermEn (order 3), Lempel–Ziv (median-binarized),
   Higuchi FD (kmax 10).
 - **Connectivity**: AEC-c in α (8–13) and β (13–30 Hz), from the band-filtered continuous
@@ -76,8 +76,16 @@ All features are computed per pool epoch.
 - **Levels**:
   - `channel`: 380 features.
   - `region`: 117 features, with 5 ROIs, hemispheric asymmetry and connectivity summaries.
-  - `cov`: OAS covariance matrices per epoch (broadband, α, β) for the Riemannian
-    baseline only (regime A).
+  - `cov`: OAS covariance matrices per epoch (broadband, α, β), trace-normalized, for the
+    Riemannian baseline only (regime A).
+- **Scale-free feature set [confirm]** (`features.scale_free: true`): no feature depends on
+  the absolute amplitude, which is set by amplifier, electrodes and preprocessing. BrainLat's
+  patient files and control files differ ~4× in amplitude (median channel SD 4.4–5.3 vs
+  1.3 µV in both sites, aligned with file type and hence with group), while ds004504's AD and
+  CN do not differ (7.4 vs 7.4 µV; `results/qc/external_scale/`). The aperiodic offset is
+  dropped and covariance matrices are divided by their mean channel variance; every other
+  feature is gain-invariant by construction (unit test with a ×4 gain). Relative spectra of
+  both BrainLat groups are plausible (HC close to ds004504 CN).
 
 ## 5. Tasks
 
@@ -195,9 +203,11 @@ In regime B, all models of a fold receive the identical X_d.
 
 ## 12. External test (BrainLat)
 
-- **Data**: BrainLat EEG (Synapse `syn53972960`): AD 35, bvFTD 19, HC 46 (sites AR and CL),
-  Biosemi 128 channels, 512 Hz, released preprocessed (average reference, no boundary events,
-  ~5–6 min). File versions pinned in `conf/manifests/brainlat-2026-12-02.synapse.tsv`, bytes
+- **Data**: BrainLat EEG (Synapse `syn53972960`): AD 35, bvFTD 19, HC 46 folders (sites AR
+  and CL), Biosemi 128 channels, 512 Hz, released preprocessed (average reference, no
+  boundary events, 1.2–9.8 min). 14 HC recordings (CL) were released as `.set` headers
+  without their `.fdt` data and cannot be used, so the external cohort is **AD 35, bvFTD 19,
+  HC 32 (86 subjects)**: AD vs CN 67, FTD vs CN 51, AD vs FTD 54. File versions pinned in `conf/manifests/brainlat-2026-12-02.synapse.tsv`, bytes
   in `MANIFEST.sha256`.
 - **Harmonization**, decided before any external result (`conf/dataset/brainlat.yaml`):
   - 128 → 19 electrodes, nearest Biosemi electrode of each 10-20 position, one-to-one
@@ -217,6 +227,8 @@ In regime B, all models of a fold receive the identical X_d.
 - **Reported**: subject-level AUC and BA averaged over the 10 repetitions, 95 % CI from a
   stratified subject bootstrap (2000 draws; the repetitions are averaged inside each draw),
   and the internal (pooled outer-fold) → external drop per pipeline and model family.
+  Precision: on permuted labels the CI half-width is ~0.13–0.15 AUC, so the external test
+  detects only large losses of performance; it is descriptive, without hypothesis tests.
 - **Confounds (secondary, pre-specified)**: BrainLat's AD group is older and less educated
   than its HC group (CSV metadata: age 76.5 vs 71.4 y, education 9.3 vs 14.7 y), a larger
   imbalance than in ds004504. The external AUC is also reported (a) on an age-matched subset
@@ -258,4 +270,5 @@ before or after seeing real outer-fold results.
 | common low-pass | FIR, pass 40 Hz / stop 45 Hz, both datasets (§3.4) | BrainLat's noise floor above 50 Hz is 15–60 dB above ds004504's; complexity features would differ by device, not by diagnosis. Effect on ds004504: complexity medians −2 to −4 %, spectral features unchanged |
 | external pool | min(68, valid epochs) per BrainLat subject; inclusion ≥ 15 valid epochs (60 s); full-pool subset as sensitivity | BrainLat recordings are short and uneven (1.2–9 min) |
 | permutation tests | the H1 pair: SVM-RBF (1000) and QSVM-IQP (500), region, d = 8, per task | a "best classical model" cannot be chosen without outer results |
+| scale-free features | no aperiodic offset; trace-normalized covariances (§4) | BrainLat's patient and control files differ ~4× in amplitude by file type; a scale-dependent feature would separate them by artefact |
 | external confounds | age-matched subset (±3 y) and per-site AUC as secondary external results | BrainLat AD is ~5 y older and ~5 y less educated than its HC |

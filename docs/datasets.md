@@ -21,6 +21,29 @@ Consequences for the pipeline: MMSE identifies CN perfectly and is never a featu
 handled as confounds; the per-subject epoch pool is capped by the shortest recording
 (≤ 76 non-overlapping 4-s epochs before boundary handling and rejection).
 
+## Verified locally on the downloaded BrainLat EEG (2026-12-02)
+
+| item | value |
+|---|---|
+| source | Synapse `syn53972960` ("EEG data"), groups 1_AD, 2_bvFTD, 5_HC; 142 file versions pinned in `conf/manifests/brainlat-2026-12-02.synapse.tsv`, bytes in `brainlat-2026-12-02.sha256` (9.3 GB) |
+| folders | AD 35 (AR 16, CL 19), bvFTD 19 (AR 13, CL 6), HC 46 (AR 19, CL 27) |
+| usable recordings | **86**: 14 HC (CL) are `.set` headers whose `.fdt` data file is missing from the release → HC 32 (AR 19, CL 13) |
+| signal | Biosemi 128 channels (A1..D32), 512 Hz, already preprocessed (`s6_*` files), average reference, no boundary events, effective low-pass ~45 Hz; noise floor above 50 Hz ~15–60 dB above ds004504's |
+| duration (min) | median AD 7.1 (2.4–11.3), HC 7.4 (4.5–11.0), bvFTD 7.0 (1.2–10.1); not the ~10 min of the descriptor |
+| file layout | AD and bvFTD: `s6_sub-*_rs-HEP_eeg.set` (data embedded); HC: `s6_sub-*_rs_eeg.set` + `.fdt` |
+| **amplitude** | median channel SD after harmonization: patients 4.4–5.3 µV, HC 1.3 µV in **both** sites (aligned with file layout, hence with group); ds004504 AD 7.4 vs CN 7.4 µV. Relative spectra are plausible (HC alpha 37 % vs ds004504 CN 45 %) → a gain difference introduced by processing; the frozen pipeline uses scale-free features only |
+| age (mean ± sd) | AD 76.5 ± 7.6, bvFTD 69.9 ± 10.6, HC 69.8 ± 7.7 |
+| sex (F/M) | AD 22/13, bvFTD 5/13 (+1 missing), HC 20/12 |
+| education (y) | AD 9.3, bvFTD 14.2, HC 15.6 |
+| MoCA (mean ± sd, n) | AD 17.0 ± 3.4 (29), bvFTD 21.9 ± 5.1 (14), HC 25.6 ± 3.2 (23); never a feature |
+| metadata errors | bvFTD CSV lists sub-20009 twice (AR row kept, by the PIB/PSL = AR/CL markers of BrainLat's records) and omits sub-20011 (demographics missing); the bvFTD cognition CSV has `id` instead of `path` |
+| epochs after preprocessing | valid epochs median 98–107 per group, minimum 16 (bvFTD); 14 subjects have fewer than the pool of 68; rejection 2–4.5 % (no group difference, p = 0.63) |
+
+Consequences: the AD-vs-HC contrast is confounded with age (+6.7 y) and education (−6.3 y),
+and with a processing-dependent amplitude scale. The external analysis therefore uses
+scale-free features, reports an age-matched subset and per-site results, and requires at
+least 15 valid epochs per subject (`docs/protocol.md` §12).
+
 ## Comparison of candidate datasets
 
 ### Takeaway
