@@ -1,9 +1,12 @@
 # Preprocessing of the authors' derivatives (already 0.5-45 Hz, A1-A2, ASR, ICA).
 # Every value here is part of the cache key of data/interim/<dataset>/<key>/.
 # Bump `schema_version` whenever the code changes what it produces.
-schema_version: 1
-sfreq: 250                 # resample target (signal is band-limited to 45 Hz)
+schema_version: 2
+sfreq: 250                 # resample target (signal is band-limited to 40-45 Hz)
 reference: average         # common average of the 19 channels (harmonization with BrainLat)
+lowpass:                   # common low-pass for every dataset (harmonization with BrainLat):
+  h_freq: 40.0             #   passband to 40 Hz (the highest feature frequency),
+  h_trans_bandwidth: 5.0   #   stopband from 45 Hz; zero-phase FIR (firwin)
 boundary_pad_s: 1.0        # ASR discontinuities: mark onset +/- pad as BAD_boundary
 epoch_s: 4.0               # non-overlapping epochs, greedily packed between BAD segments
 rejection:

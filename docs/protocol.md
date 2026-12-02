@@ -43,12 +43,19 @@ aggregation rule and threshold.
 1. The 19 channels are put in a fixed order and given the standard 10-20 montage.
 2. EEGLAB `boundary` events become `BAD_boundary` annotations covering onset ± 1 s.
 3. Common average reference.
-4. Resampling to 250 Hz.
-5. Non-overlapping 4-s epochs, greedily packed between BAD segments.
-6. Rejection if any channel's peak-to-peak exceeds median + 5·MAD (per subject and channel),
+4. **Common low-pass [confirm]**: zero-phase FIR (firwin), passband to 40 Hz, stopband from
+   45 Hz, applied identically to every dataset. Both ds004504 and BrainLat arrive with an
+   effective ~45 Hz edge, but BrainLat's noise floor above 50 Hz is 15–60 dB higher, which
+   would shift the complexity features (computed on the full 0–125 Hz band at 250 Hz). No
+   feature uses content above 40 Hz. The filter's half-length (~0.33 s) stays inside the
+   ±1 s `BAD_boundary` margins.
+5. Resampling to 250 Hz.
+6. Non-overlapping 4-s epochs, greedily packed between BAD segments.
+7. Rejection if any channel's peak-to-peak exceeds median + 5·MAD (per subject and channel),
    exceeds 500 µV, or falls below 1 µV.
-7. **Fixed pool of M = 68 epochs per subject [confirm]**, evenly spaced in time. M is the
-   fewest valid epochs of any subject (sub-003, 5.1 min).
+8. **Fixed pool of M = 68 epochs per subject [confirm]**, evenly spaced in time. M is the
+   fewest valid epochs of any subject (sub-003, 5.1 min). External data use the same M
+   (`preprocess.pool.policy=fixed`, target 68): min(68, valid epochs) per subject.
 
 QC result: rejection median 11–14 % with no group difference (Kruskal–Wallis p = 0.40).
 

@@ -12,7 +12,7 @@ from adeeg.preprocess.epochs import (
     pool_indices,
     reject,
 )
-from adeeg.preprocess.load import boundary_annotations, prepare_raw
+from adeeg.preprocess.load import boundary_annotations, prepare_raw, select_nearest
 
 CHANNELS = [
     "Fp1",
@@ -63,6 +63,38 @@ def test_prepare_raw_orders_channels_rereferences_and_resamples():
     np.testing.assert_allclose(raw.get_data().mean(axis=0), 0.0, atol=1e-12)  # average reference
     assert raw.get_montage() is not None
     assert list(raw.annotations.description) == ["BAD_boundary"]
+
+
+def test_prepare_raw_common_lowpass_removes_content_above_45_hz():
+    sf = 500.0
+    t = np.arange(int(60 * sf)) / sf
+    raw = _raw(boundaries=())
+    tone = np.sin(2 * np.pi * 10 * t) + np.sin(2 * np.pi * 60 * t)
+    raw._data[:] = 20e-6 * tone * np.arange(1, len(raw.ch_names) + 1)[:, None]  # non-common
+    lowpass = {"h_freq": 40.0, "h_trans_bandwidth": 5.0}
+
+    def spectrum(x):
+        x = x[:, 2500:-2500]  # away from the edges
+        return np.fft.rfftfreq(x.shape[-1], 1 / 250.0), np.abs(np.fft.rfft(x, axis=-1)).mean(0)
+
+    freqs, plain = spectrum(prepare_raw(raw.copy(), CHANNELS, 250.0, "average").get_data())
+    _, low = spectrum(prepare_raw(raw, CHANNELS, 250.0, "average", lowpass=lowpass).get_data())
+    at = lambda spec, f: spec[np.argmin(np.abs(freqs - f))]  # noqa: E731
+    assert at(low, 60) < 1e-3 * at(plain, 60)  # stopband
+    assert abs(at(low, 10) / at(plain, 10) - 1) < 0.01  # passband untouched
+
+
+def test_select_nearest_maps_biosemi128_to_1020_names():
+    montage = mne.channels.make_standard_montage("biosemi128")
+    info = mne.create_info(montage.ch_names, 512.0, "eeg")
+    data = np.arange(len(montage.ch_names))[:, None] * np.ones((1, 512))
+    raw = mne.io.RawArray(data, info, verbose="error").set_montage(montage)
+    select_nearest(raw, CHANNELS, "biosemi128")
+    assert raw.ch_names == CHANNELS
+    # Each kept row is a distinct source electrode (one-to-one mapping).
+    assert len(np.unique(raw.get_data()[:, 0])) == len(CHANNELS)
+    out = prepare_raw(raw, CHANNELS, 256.0, "average", 1.0)
+    assert out.get_montage() is not None
 
 
 def test_prepare_raw_rejects_missing_channels():

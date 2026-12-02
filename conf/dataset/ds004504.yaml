@@ -6,6 +6,7 @@
 # authors: 0.5-45 Hz Butterworth band-pass, re-referenced to A1-A2, Artifact
 # Subspace Reconstruction (ASR) and ICA (ICLabel) artifact removal.
 name: ds004504
+source: openneuro
 version: 1.0.9
 root: ${paths.raw}/${dataset.name}
 # What task=download fetches. The raw BIDS recordings (sub-*/eeg) are only

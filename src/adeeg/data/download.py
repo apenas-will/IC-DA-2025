@@ -1,4 +1,7 @@
-"""Download a pinned OpenNeuro snapshot and freeze it with a sha256 manifest.
+"""Download a pinned dataset snapshot and freeze it with a sha256 manifest.
+
+OpenNeuro datasets (`source: openneuro`) are pinned by their snapshot tag; Synapse datasets
+(`source: synapse`, BrainLat) by per-file entity versions (adeeg.data.synapse).
 
     python -m adeeg task=download                      # dataset from conf/dataset
     python -m adeeg task=download download.verify_only=true
@@ -93,10 +96,24 @@ def run(cfg: DictConfig, out_dir: Path) -> dict[str, list[str]]:
     root = resolve_path(ds.root)
     opts = cfg.download
 
-    if not opts.verify_only:
+    source = ds.get("source", "openneuro")
+    if not opts.verify_only and source == "openneuro":
         download_snapshot(
             ds.name, str(ds.version), root, list(ds.include), max_concurrent=opts.max_concurrent
         )
+    elif not opts.verify_only and source == "synapse":
+        from adeeg.data.synapse import brainlat_participants, download_folder
+
+        pinned_versions = resolve_path("conf/manifests") / f"{ds.name}-{ds.version}.synapse.tsv"
+        table = download_folder(ds.synapse_folder, list(ds.include), root, pinned_versions)
+        if not pinned_versions.exists():
+            table.to_csv(pinned_versions, sep="\t", index=False)
+            logger.info("pinned %d Synapse file versions in %s", len(table), pinned_versions)
+        participants = brainlat_participants(root, dict(ds.groups))
+        participants.to_csv(root / ds.participants_file, sep="\t", index=False)
+        logger.info("wrote %s (%d subjects)", ds.participants_file, len(participants))
+    elif not opts.verify_only:
+        raise ValueError(f"unknown dataset source {source!r}")
 
     manifest_path = root / MANIFEST_NAME
     actual = compute_manifest(root, n_jobs=cfg.compute.n_jobs)

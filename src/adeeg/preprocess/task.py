@@ -50,6 +50,7 @@ def interim_dir(cfg: DictConfig, subjects: list[str]) -> Path:
             "dataset": cfg.dataset.name,
             "version": str(cfg.dataset.version),
             "channels": list(cfg.dataset.channels),
+            "source_montage": cfg.dataset.get("source_montage"),
             "preprocess": OmegaConf.to_container(cfg.preprocess, resolve=True),
             "subjects": subjects,
         }
@@ -58,9 +59,22 @@ def interim_dir(cfg: DictConfig, subjects: list[str]) -> Path:
 
 
 def process_subject(
-    subject: str, path: Path, channels: list[str], pp: dict[str, Any], raw_dir: Path
+    subject: str,
+    path: Path,
+    channels: list[str],
+    pp: dict[str, Any],
+    raw_dir: Path,
+    source_montage: str | None = None,
 ) -> dict[str, Any]:
-    raw = load_recording(path, channels, pp["sfreq"], pp["reference"], pp["boundary_pad_s"])
+    raw = load_recording(
+        path,
+        channels,
+        pp["sfreq"],
+        pp["reference"],
+        pp["boundary_pad_s"],
+        lowpass=pp.get("lowpass"),
+        source_montage=source_montage,
+    )
     raw.save(raw_dir / f"{subject}_raw.fif", overwrite=True, verbose="error")
     sf = raw.info["sfreq"]
     epoch_len = int(round(pp["epoch_s"] * sf))
@@ -161,6 +175,7 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
         raw_dir = ensure_dir(target / "raw")
         pp = OmegaConf.to_container(cfg.preprocess, resolve=True)
         channels = list(cfg.dataset.channels)
+        source_montage = cfg.dataset.get("source_montage")
         logger.info(
             "preprocessing %d subjects with %d workers -> %s",
             len(subjects),
@@ -168,7 +183,9 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
             target,
         )
         results = Parallel(n_jobs=cfg.compute.n_jobs)(
-            delayed(process_subject)(s, recording_path(cfg.dataset, s), channels, pp, raw_dir)
+            delayed(process_subject)(
+                s, recording_path(cfg.dataset, s), channels, pp, raw_dir, source_montage
+            )
             for s in subjects
         )
         epochs, qc, pool_size = build_tables(results, participants, cfg.preprocess.pool)

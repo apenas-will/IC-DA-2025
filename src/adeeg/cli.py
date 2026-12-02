@@ -35,6 +35,7 @@ TASKS: dict[str, str] = {
     "preprocess": "adeeg.preprocess.task:run",
     "features": "adeeg.features.task:run",
     "benchmark": "adeeg.evaluation.task:run",
+    "external": "adeeg.evaluation.external:run",
     "stats": "adeeg.stats.task:run",
     "permutation": "adeeg.stats.permutation:run",
     "figures": "adeeg.viz.task:run",
