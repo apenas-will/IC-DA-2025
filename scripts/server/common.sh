@@ -17,7 +17,7 @@ export CONDA_DEFAULT_CHANNELS=https://conda.anaconda.org/conda-forge
 
 find_conda_sh() {
     local base
-    for base in "${CONDA_PREFIX_1:-}" "${CONDA_EXE%/bin/conda}" \
+    for base in "${CONDA_PREFIX_1:-}" "$(conda_exe="${CONDA_EXE:-}"; echo "${conda_exe%/bin/conda}")" \
                 "$HOME/miniconda3" "$HOME/anaconda3" "$HOME/miniforge3" "$HOME/mambaforge" \
                 /opt/conda /opt/miniconda3; do
         [[ -n "$base" && -f "$base/etc/profile.d/conda.sh" ]] && { echo "$base/etc/profile.d/conda.sh"; return 0; }
