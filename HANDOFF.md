@@ -158,7 +158,10 @@ user", commit, and end the session when:
       v1.0, tag `protocol-v1.0`; `queues/benchmark_main.txt` launched on the server.
 - [ ] **Server window (2026-12-03, 09:00-11:45)**: `scripts/remote.sh status`; if the batch
       died, relaunch the same queue (resumable; never `sync-code` with src/conf changes);
-      `scripts/remote.sh pull`. The pulled run is in `results/server/remote/benchmark/main/`
+      `scripts/remote.sh pull`. Batch `results/server/main-20261202-103036` (12,450 units =
+      83 pipelines x 3 tasks x 50 folds; frozen-code checks and cache hits OK at 10:31; ETA
+      benchmark ~6 h, then stats, 6 permutation steps ~2 h, robustness ~2 h, figures).
+      The pulled run is in `results/server/remote/benchmark/main/`
       (+ stats, permutation, robustness, figures dirs). Also rsync the server's canonical
       feature cache if a Mac re-analysis needs it (`data/features/ds004504/feat-3c4ad4ba6c34`).
 - [ ] **Stages 5-8 write-up** on the Mac: check `stats` outputs (H1 Holm, H2 Holm,
