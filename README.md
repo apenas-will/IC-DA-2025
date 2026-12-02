@@ -17,10 +17,13 @@ protocol) and are not reused.
 
 | stage | content | status |
 |---|---|---|
-| 0 | scaffolding, environment, server tooling | done |
-| 1 | literature review (`docs/literature_review.md`, matrix, BibTeX, datasets) | done, awaiting checkpoint decisions |
-| 2 | download + preprocessing | download implemented |
-| 3–8 | features, EDA + protocol freeze, classical and quantum benchmarks, statistics, figures | planned |
+| 0 | scaffolding, environment, server tooling, autopilot | done |
+| 1 | literature review (`docs/literature_review.md`, matrix, BibTeX, datasets) | done |
+| 2 | download (pinned manifest) + preprocessing + QC | done |
+| 3 | features (spectral, aperiodic, complexity, AEC-c; channel and region level) | done |
+| 3.5 | protocol/runner/models/quantum simulator; feasibility on permuted labels | code done, timing run |
+| 4 | EDA notebook + `docs/protocol.md` draft | draft, awaiting the freeze |
+| 5-8 | benchmarks with real labels, statistics, figures, external test | after the freeze |
 
 ## Setup
 
@@ -41,7 +44,12 @@ An exact, per-machine environment can be recreated from `locks/`
 
 ```bash
 python -m adeeg --help              # tasks and options
-python -m adeeg task=download       # ds004504@1.0.9 derivatives + sha256 manifest
+python -m adeeg task=download       # ds004504@1.0.9 derivatives, checked against conf/manifests
+python -m adeeg task=preprocess     # cleaned recordings, epoch pool, QC (results/qc/)
+python -m adeeg task=features       # per-epoch features, channel + region level
+python -m adeeg task=benchmark experiment=feasibility   # permuted labels: timing + mechanics
+python -m adeeg task=stats          # pre-specified comparisons (after a real-label run)
+python -m adeeg task=permutation    # subject-level permutation test of one pipeline
 ```
 
 Every run writes its resolved config, git commit, hardware and environment
