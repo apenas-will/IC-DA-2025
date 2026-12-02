@@ -24,6 +24,11 @@ overrides file.
 - Any later run, and any other machine, verifies the files against that
   manifest (`task=download download.verify_only=true`). A mismatch is an error,
   not a warning.
+- BrainLat (external test, `conf/dataset/brainlat.yaml`) comes from Synapse, which has no
+  snapshot tags: `task=download dataset=brainlat` pins the Synapse entity version and md5 of
+  every file in `conf/manifests/brainlat-<date>.synapse.tsv` at the first download and
+  downloads exactly those versions afterwards. It needs a personal access token in `.env`
+  (`SYNAPSE_AUTH_TOKEN`, never versioned).
 
 ## 3. Randomness
 
@@ -55,7 +60,7 @@ pip install -e . --no-deps
 | machine | role |
 |---|---|
 | Mac (Apple M4, 16 GB) | development, tests, smoke runs, EDA, statistics, figures; fallback for full runs |
-| GPU server (i7, 32 GB, RTX A4000 16 GB) | long batches (full benchmark, permutation tests, noise robustness) |
+| GPU server (`server-root`: 28 threads, 31 GB, RTX 4000 Ada 20 GB; Linux) | long batches (full benchmark, permutation tests, noise robustness) |
 
 The server is reachable **only in a morning window**. Commands are sent during
 the window. Heavy work runs detached and keeps going after the window closes;
@@ -65,14 +70,21 @@ it is checked the next morning.
 
 ```bash
 scripts/remote.sh status                      # 1. how did last night's batch go?
-scripts/remote.sh pull                        # 2. bring logs + result summaries back
-scripts/remote.sh sync-code                   # 3. update code on the server (rsync, incl. .git)
+scripts/remote.sh pull                        # 2. logs -> results/server/batches/, summaries -> results/server/remote/
+scripts/remote.sh sync-code                   # 3. update code on the server (rsync, incl. .git; never while a batch runs)
 scripts/remote.sh run 'bash scripts/server/status.sh'   # (optional) details
 scripts/remote.sh launch queues/<next>.txt    # 4-5. preflight is the first step of each queue
 scripts/remote.sh status                      # 6. confirm it is progressing before leaving
 ```
 
 `ADEEG_REMOTE` (the ssh alias) and optionally `ADEEG_REMOTE_DIR` go in `.env`.
+
+Notes:
+- `sync-code` copies code and `.git` only, never `data/` or `results/`: Mac prediction
+  shards on the server would make resumable runs skip their units. Running steps import the
+  code at their start, so code is never synced while a batch runs.
+- The server's conda env is named in its own (unsynced) `.env`: `ADEEG_ENV_NAME=adeeg`. An
+  older, unrelated env called `ic-da-2025` exists there and is never touched.
 
 ### Queues
 
