@@ -107,6 +107,14 @@ end the session when:
   runs on the code synced at 09:08 (commit `920f2b2`-era, **no low-pass**) so that its
   feasibility run is comparable with the Mac's. **Do not `sync-code` while a batch runs**
   (later steps would import the new code).
+- The server is **shared** (other users run e.g. a Unity editor; free RAM can drop to ~6 GB).
+  Our workers take ~1.5 GB each; keep `compute.n_jobs=8` at most and check `free -g` first.
+- Cross-machine check 1 (features): identical except 1-3 % of aperiodic-fit entries (FOOOF
+  optimizer path; `docs/reproducibility.md`). The server's feature cache is canonical for
+  server runs; run manifests now store `feature_sha256`. Model-level check:
+  `queues/crossmachine_macfeat.txt` (server feasibility on the Mac's features, copied to
+  `~/IC-DA-2025/data/features_mac/`); launch it right after the bootstrap batch, BEFORE the
+  next sync-code (it needs the old, no-low-pass code to find cache key feat-97189d71de99).
 - BrainLat: `SYNAPSE_AUTH_TOKEN` is in the Mac `.env`. `python -m adeeg task=download
   dataset=brainlat` -> `data/raw/brainlat/` (AD 35, bvFTD 19, HC 46; ~10 GB), versions pinned in
   `conf/manifests/brainlat-2026-12-02.synapse.tsv`. Probe facts: Biosemi 128 (A1..D32), 512 Hz,
