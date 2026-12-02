@@ -1,0 +1,4 @@
+group,relpow_theta__parietal,relpow_alpha2__occipital,iaf_peak__occipital,ap_exponent__parietal,sampen__temporal,aecc_alpha__posterior
+AD,0.1572,0.102,8.7365,1.1057,0.7627,0.0546
+CN,0.1221,0.0992,9.2151,1.0106,0.7778,0.0662
+FTD,0.1277,0.1239,9.657,0.9599,0.8141,0.0526

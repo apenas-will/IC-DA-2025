@@ -1,0 +1,16 @@
+{
+  "features_dir": "/Users/will/Documents/IC Stuff/IC-DA-2025/data/features/brainlat/feat-694b19e605f6",
+  "n_features": {
+    "channel": 361,
+    "cov": 570,
+    "region": 112
+  },
+  "cpu_seconds_by_family": {
+    "spectral": 2.2405035437550396,
+    "aperiodic": 1175.649493870209,
+    "complexity": 175.79600678477436,
+    "covariance": 9.205171083915047,
+    "connectivity": 47.09365870151669
+  },
+  "wall_seconds": 245.22718508401886
+}
