@@ -1,7 +1,7 @@
 # Feature extraction (checkpoint-1 catalog, docs/literature_review.md R1).
 # Every value here is part of the cache key of data/features/<dataset>/<key>/.
 schema_version: 1
-families: [spectral, aperiodic, complexity, connectivity]
+families: [spectral, aperiodic, complexity, connectivity, covariance]
 epochs: pool              # pool = the fixed M epochs per subject used for modeling
 welch:
   seg_s: 2.0              # 2-s Hann segments, 50% overlap -> 3 segments per 4-s epoch, 0.5 Hz bins

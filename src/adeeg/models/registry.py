@@ -28,6 +28,7 @@ from sklearn.neighbors import KNeighborsClassifier
 
 from adeeg.models.kernels import KernelSVC
 from adeeg.models.neural import TorchBinaryClassifier
+from adeeg.models.riemann import TangentSpaceLR
 from adeeg.models.surrogate import FourierSurrogate
 
 BANDWIDTH_FACTORS = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
@@ -77,6 +78,11 @@ MODELS: dict[str, dict[str, Any]] = {
         "family": "classical",
         "principle": "Fourier surrogate",
         "grid": [{"scale": s, "C": c} for c, s in product([0.1, 1.0], [0.5, 1.0])],
+    },
+    "riemann_ts": {
+        "family": "classical",
+        "principle": "Riemannian tangent space (EEG-specific)",
+        "grid": [{"C": c} for c in [0.01, 0.1, 1.0, 10.0]],
     },
     "qsvm_iqp": {"family": "quantum", "principle": "kernel", "grid": KERNEL_GRID},
     "qsvm_product": {
@@ -132,6 +138,8 @@ def build(name: str, params: dict[str, Any], seed: int, device: str = "auto"):
         return TorchBinaryClassifier(
             model=name, n_layers=N_LAYERS, hidden=32, seed=seed, device=device, **params
         )
+    if name == "riemann_ts":
+        return TangentSpaceLR(**params)
     if name == "fourier_surrogate":
         return FourierSurrogate(n_layers=N_LAYERS, seed=seed, **params)
     raise KeyError(f"unknown model {name!r}")

@@ -1,0 +1,51 @@
+{
+  "pipelines": {
+    "riemann_ts-A-cov-dall-5116b14b": {
+      "model": "riemann_ts",
+      "regime": "A",
+      "level": "cov",
+      "d": null
+    }
+  },
+  "settings": {
+    "seed": 20261201,
+    "k": 20,
+    "inner_splits": 3,
+    "clip": 3.0,
+    "log_prefixes": [
+      "relpow_",
+      "ratio_"
+    ],
+    "device": "auto",
+    "labels": "permuted"
+  },
+  "protocol": {
+    "schema_version": 1,
+    "tasks": [
+      "AD_CN"
+    ],
+    "outer": {
+      "n_splits": 5,
+      "n_repeats": 1
+    },
+    "inner": {
+      "n_splits": 3,
+      "criterion": "auc"
+    },
+    "train_epochs_per_subject": 20,
+    "level": "region",
+    "n_qubits": [
+      4,
+      8
+    ],
+    "transforms": {
+      "log10": [
+        "relpow_",
+        "ratio_"
+      ]
+    },
+    "clip": 3.0,
+    "labels": "permuted"
+  },
+  "features_dir": "/Users/will/Documents/IC Stuff/IC-DA-2025/data/features/ds004504/feat-97189d71de99"
+}

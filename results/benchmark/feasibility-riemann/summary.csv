@@ -1,0 +1,2 @@
+task,pipeline_id,model,family,regime,level,d,n_folds,fold_auc_mean,fold_auc_sd,fold_ba_mean,epoch_auc_mean,seconds_per_fold,pooled_auc,pooled_ba
+AD_CN,riemann_ts-A-cov-dall-5116b14b,riemann_ts,classical,A,cov,,5,0.4711904761904762,0.21255318128713918,0.4958333333333334,0.4833272058823529,13.979688524804079,0.5201149425287356,0.5052681992337165

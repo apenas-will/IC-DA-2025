@@ -75,6 +75,8 @@ end the session when:
   18.8 min on the Mac; null check over 40 permutations unbiased (pooled AUC 0.497); `task=stats`
   and `task=permutation` work end to end; full benchmark ~50 CPU-h on the Mac (VQC 2/3);
   pre-freeze MDE ~0.16 AUC (null sigma_d 0.11).
+- Riemannian tangent-space baseline added (`riemann_ts`, `cov` level, OAS covariances broadband/alpha/beta);
+  features recomputed -> current cache `data/features/ds004504/feat-97189d71de99/` (3.4 min).
 - Stage 4 draft done: `notebooks/01_eda.ipynb` (executed; outputs in `results/eda/`) and
   `docs/protocol.md` draft v0.9. EDA: sex differs AD vs CN (p = 0.02), age n.s.; AD vs CN 68/117
   region features FDR < .05, FTD vs CN 17/117, AD vs FTD 0/117; log10 reduces skew of all 51

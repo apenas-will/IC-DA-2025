@@ -50,6 +50,7 @@ claim at ROPE ±0.05 needs small, consistent paired differences.**
 | MLP (A) | 2.9 | 5.2 |
 | LightGBM (A) | 8.9 | 31.8 |
 | random forest (A) | 22.4 | 54.8 |
+| Riemannian tangent space + LR (A, `cov` level) | 14.0 (separate run; null AUC 0.52) | n/a |
 | SVM-RBF / Laplacian (B, d = 4 / 8) | 1.0–1.3 | 1.1–1.3 |
 | QSVM IQP / product / projected (B, d = 4) | 2.2–4.5 | 2.2–4.5 |
 | QSVM IQP / product / projected (B, d = 8) | 4.8–6.2 | 4.8–6.4 |

@@ -69,6 +69,8 @@ All features are computed per pool epoch.
 - **Levels**:
   - `channel`: 380 features.
   - `region`: 117 features, with 5 ROIs, hemispheric asymmetry and connectivity summaries.
+  - `cov`: OAS covariance matrices per epoch (broadband, α, β) for the Riemannian
+    baseline only (regime A).
 
 ## 5. Tasks
 
@@ -116,6 +118,7 @@ In regime B, all models of a fold receive the identical X_d.
 | random forest (300 trees) | classical | bagged trees | 4 |
 | LightGBM (200 trees) | classical | boosted trees | 4 |
 | MLP (32 tanh) / MLP matched to VQC | classical | neural | 4 (lr × epochs) |
+| Riemannian tangent space + LR (OAS covariances: broadband, α, β; `cov` level) | classical | EEG-specific | 4 (C) |
 | Fourier surrogate (200 RFF, integer spectrum ≤ L) | classical | Fourier | 4 |
 | QSVM-IQP (reps 2, all-to-all, RZ(λx), MultiRZ(λ²xᵢxⱼ)) | quantum | kernel | 30 |
 | QSVM product-RY (= product-cosine kernel) | quantum | kernel, no entanglement | 30 |

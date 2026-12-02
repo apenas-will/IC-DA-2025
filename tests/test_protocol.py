@@ -119,6 +119,31 @@ def test_every_model_builds_fits_and_scores(name):
     params = MODELS[name]["grid"][0]
     if name in {"mlp", "mlp_matched", "vqc", "vqc_noent"}:
         params = params | {"epochs": 30}
+    if name == "riemann_ts":
+        X, y = _covariance_toy()
+        params = params | {"n_channels": 4}
     model = build(name, params, seed=0).fit(X, y)
     s = scores(model, X)
-    assert s.shape == (120,) and np.isfinite(s).all()
+    assert s.shape == (len(X),) and np.isfinite(s).all()
+
+
+def _covariance_toy():
+    from adeeg.features.covariance import covariances, upper_triangle
+
+    signals = rng.normal(size=(80, 4, 300))
+    signals[40:, 0] *= 3.0  # class 1: more variance on channel 0
+    y = np.r_[np.zeros(40), np.ones(40)].astype(int)
+    tri = upper_triangle(covariances(signals), "cov_broad", ["a", "b", "c", "d"])
+    return np.column_stack(list(tri.values())), y
+
+
+def test_riemann_tangent_space_learns_and_triangles_round_trip():
+    from adeeg.features.covariance import covariances, from_upper_triangle, upper_triangle
+    from adeeg.models.riemann import TangentSpaceLR
+
+    C = covariances(rng.normal(size=(3, 4, 200)))
+    tri = np.column_stack(list(upper_triangle(C, "cov", ["a", "b", "c", "d"]).values()))
+    np.testing.assert_allclose(from_upper_triangle(tri, 4), C)
+    X, y = _covariance_toy()
+    model = TangentSpaceLR(n_channels=4, C=1.0).fit(X, y)
+    assert (model.predict(X) == y).mean() > 0.9

@@ -14,6 +14,7 @@ pipelines:
   - {model: rf, regime: A}
   - {model: lgbm, regime: A}
   - {model: mlp, regime: A}
+  - {model: riemann_ts, regime: A, levels: [cov]}
   # --- regime B: quantum models and their same-principle classical pairs ---
   - {model: qsvm_iqp, regime: B}
   - {model: qsvm_product, regime: B}

@@ -21,6 +21,7 @@ FAMILY_PREFIXES = {
     "lzc": "complexity",
     "hfd": "complexity",
     "aecc_": "connectivity",
+    "cov_": "covariance",
 }
 
 

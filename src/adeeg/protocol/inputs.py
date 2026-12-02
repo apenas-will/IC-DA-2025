@@ -41,7 +41,10 @@ def input_chain(
     n_components: int | None,
     clip: float,
     seed: int,
+    raw: bool = False,
 ) -> Pipeline:
+    if raw:  # covariance triangles: no transform that would break positive definiteness
+        return Pipeline([("impute", SimpleImputer(strategy="median"))])
     steps = [
         ("impute", SimpleImputer(strategy="median")),
         ("log", Log10Columns(columns, log_prefixes)),

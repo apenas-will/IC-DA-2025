@@ -123,7 +123,14 @@ def run_unit(
             tr_set, va_set = set(train_subjects[itr]), set(train_subjects[iva])
             r_tr = rows_tr[np.isin(data.subjects[rows_tr], list(tr_set))]
             r_va = rows_tr[np.isin(data.subjects[rows_tr], list(va_set))]
-            chain = input_chain(data.columns, log_prefixes, pipe.d, settings["clip"], unit_seed)
+            chain = input_chain(
+                data.columns,
+                log_prefixes,
+                pipe.d,
+                settings["clip"],
+                unit_seed,
+                raw=pipe.level == "cov",
+            )
             X_tr = chain.fit_transform(data.X[r_tr])
             X_va = chain.transform(data.X[r_va])
             for ci, params in enumerate(grid):
@@ -142,7 +149,14 @@ def run_unit(
 
         # ---- refit and test -----------------------------------------------------------
         t_fit = time.perf_counter()
-        chain = input_chain(data.columns, log_prefixes, pipe.d, settings["clip"], unit_seed)
+        chain = input_chain(
+            data.columns,
+            log_prefixes,
+            pipe.d,
+            settings["clip"],
+            unit_seed,
+            raw=pipe.level == "cov",
+        )
         X_train = chain.fit_transform(data.X[rows_tr])
         model = build(pipe.model, grid[best], unit_seed, settings["device"])
         model.fit(X_train, y_epoch[rows_tr])

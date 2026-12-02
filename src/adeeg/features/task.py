@@ -30,6 +30,7 @@ from adeeg.features.aggregate import channel_level, family_of, region_level
 from adeeg.features.aperiodic import aperiodic_params
 from adeeg.features.complexity import complexity_features
 from adeeg.features.connectivity import aec_c_epochs, summarize
+from adeeg.features.covariance import covariances, upper_triangle
 from adeeg.features.spectral import alpha_frequency, ratios, relative_powers, welch_psd
 from adeeg.io_utils import ensure_dir, read_json, stable_hash, write_json
 from adeeg.logging_utils import get_logger
@@ -85,15 +86,26 @@ def extract_subject(
         timings["complexity"] = time.perf_counter() - t0
 
     channel_extra: dict[str, np.ndarray] = {}
-    if "connectivity" in families:
+    cov: dict[str, np.ndarray] = {}
+    if "covariance" in families:
+        t0 = time.perf_counter()
+        cov |= upper_triangle(covariances(epochs), "cov_broad", channels)
+        timings["covariance"] = time.perf_counter() - t0
+    if "connectivity" in families or "covariance" in families:
         t0 = time.perf_counter()
         for band, (lo, hi) in fc["connectivity"]["aec_bands"].items():
             band_raw = raw.copy().filter(lo, hi, verbose="error")  # continuous, before epoching
-            band_raw.apply_hilbert(envelope=False, verbose="error")
-            analytic = extract(band_raw.get_data(), onsets, epoch_len)
-            ch, reg = summarize(aec_c_epochs(analytic), channels, regions, pairs, f"aecc_{band}")
-            channel_extra |= ch
-            region_extra |= reg
+            band_epochs = extract(band_raw.get_data() * 1e6, onsets, epoch_len)
+            if "covariance" in families:
+                cov |= upper_triangle(covariances(band_epochs), f"cov_{band}", channels)
+            if "connectivity" in families:
+                band_raw.apply_hilbert(envelope=False, verbose="error")
+                analytic = extract(band_raw.get_data(), onsets, epoch_len)
+                ch, reg = summarize(
+                    aec_c_epochs(analytic), channels, regions, pairs, f"aecc_{band}"
+                )
+                channel_extra |= ch
+                region_extra |= reg
         timings["connectivity"] = time.perf_counter() - t0
 
     return {
@@ -106,6 +118,7 @@ def extract_subject(
             for r in regions
         }
         | region_extra,
+        "cov": cov,
         "timings": timings,
     }
 
@@ -159,7 +172,8 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
     )
     wall = time.perf_counter() - t0
 
-    for level in ("channel", "region"):
+    levels = ["channel", "region"] + (["cov"] if "covariance" in fc["families"] else [])
+    for level in levels:
         frames = []
         for r in results:
             meta = pool[pool["subject"] == r["subject"]][META[:-1]].reset_index(drop=True)
@@ -168,7 +182,7 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
         table = pd.concat(frames, ignore_index=True)
         table.to_parquet(target / f"{level}.parquet", index=False)
     names = []
-    for level in ("channel", "region"):
+    for level in levels:
         cols = pd.read_parquet(target / f"{level}.parquet").columns.difference(META)
         names += [{"feature": c, "level": level, "family": family_of(c)} for c in sorted(cols)]
     pd.DataFrame(names).to_csv(target / "features.csv", index=False)
