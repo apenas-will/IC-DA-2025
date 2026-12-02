@@ -91,3 +91,61 @@ def test_kernel_svc_anchor_and_separable_toy(kernel):
         assert 0.3 < np.median(K[~np.eye(len(K), dtype=bool)]) < 0.7
     assert (model.predict(X) == y).mean() > 0.9
     assert model.decision_function(X[:5]).shape == (5,)
+
+
+# ---- robustness (noise) ---------------------------------------------------------------
+from adeeg.models.quantum.noise import (  # noqa: E402
+    density_kernel,
+    iqp_density_matrices,
+    psd_clip,
+    readout_kernel,
+    shot_noise_kernel,
+)
+
+
+def test_noiseless_density_matches_pure_states_and_kernel():
+    X = rng.normal(size=(6, 3))
+    rho = iqp_density_matrices(X, 0.6, 2, p=0.0)
+    psi = iqp_states(X, 0.6, 2)
+    np.testing.assert_allclose(rho, psi[:, :, None] * psi.conj()[:, None, :], atol=1e-12)
+    np.testing.assert_allclose(density_kernel(rho, rho), fidelity_kernel(psi, psi), atol=1e-12)
+
+
+def test_depolarized_iqp_matches_pennylane_default_mixed():
+    x = rng.uniform(-2, 2, 3)
+    lam, p, reps = 0.7, 0.05, 2
+    dev = qml.device("default.mixed", wires=3)
+
+    @qml.qnode(dev)
+    def circuit():
+        for _ in range(reps):
+            for w in range(3):
+                qml.Hadamard(wires=w)
+            for w in range(3):
+                qml.DepolarizingChannel(p, wires=w)
+            for w in range(3):
+                qml.RZ(lam * x[w], wires=w)
+            for i in range(3):
+                for j in range(i + 1, 3):
+                    qml.MultiRZ(lam**2 * x[i] * x[j], wires=[i, j])
+            for w in range(3):
+                qml.DepolarizingChannel(p, wires=w)
+        return qml.density_matrix(wires=range(3))
+
+    ours = iqp_density_matrices(x[None], lam, reps, p)[0]
+    np.testing.assert_allclose(ours, np.asarray(circuit()), atol=1e-10)
+
+
+def test_noise_shrinks_kernel_toward_flat_and_shots_are_unbiased():
+    X = rng.normal(size=(8, 3))
+    clean = density_kernel(*(2 * [iqp_density_matrices(X, 0.6, 2, 0.0)]))
+    noisy = density_kernel(*(2 * [iqp_density_matrices(X, 0.6, 2, 0.05)]))
+    assert np.all(np.diag(noisy) < 1.0)  # purity drops
+    off = ~np.eye(8, dtype=bool)
+    assert np.abs(noisy[off] - 1 / 8).mean() < np.abs(clean[off] - 1 / 8).mean()
+    est = np.mean(
+        [shot_noise_kernel(clean, 2000, np.random.default_rng(i)) for i in range(50)], axis=0
+    )
+    np.testing.assert_allclose(est, clean, atol=0.01)
+    assert np.linalg.eigvalsh(psd_clip(shot_noise_kernel(clean, 10, rng))).min() > -1e-10
+    np.testing.assert_allclose(readout_kernel(np.ones((2, 2)), 0.0, 3), 1.0)
