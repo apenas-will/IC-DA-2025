@@ -204,7 +204,11 @@ In regime B, all models of a fold receive the identical X_d.
     (≤ ~16 mm; `adeeg.data.harmonize`);
   - the development preprocessing unchanged: common average reference of the 19 channels,
     common 40-Hz low-pass (§3.4), 250 Hz, 4-s epochs, rejection;
-  - pool: the development M (68), `min(68, valid epochs)` per subject;
+  - pool: the development M (68), `min(68, valid epochs)` per subject. BrainLat recordings
+    are short and uneven (AD AR median 5.6 min, minimum 2.4 min; bvFTD minimum 1.2 min), so
+    an external subject enters the test only with **≥ 15 valid epochs (60 s) [confirm]**;
+    exclusions are listed in `external_exclusions.json`. Sensitivity: subjects with the full
+    pool of 68 epochs only;
   - the same features (schema and parameters).
 - **Final models** (`task=external`): for each task, pipeline and repetition r = 0…9, the
   training set is all ds004504 subjects of the task, with the same K-epoch subsample (seeded by
@@ -252,6 +256,6 @@ before or after seeing real outer-fold results.
 | ROPE | ±0.05 AUC | the practically relevant difference; ±0.02 is unreachable at n ≈ 52–65. Note: the MDE is ≈ 0.12–0.16, so equivalence at ±0.05 needs small, consistent paired differences |
 | hypothesis metric | subject-level AUC (BA co-primary) | threshold-free; fold-level BA moves in coarse ~7-point steps |
 | common low-pass | FIR, pass 40 Hz / stop 45 Hz, both datasets (§3.4) | BrainLat's noise floor above 50 Hz is 15–60 dB above ds004504's; complexity features would differ by device, not by diagnosis. Effect on ds004504: complexity medians −2 to −4 %, spectral features unchanged |
-| external pool | min(68, valid epochs) per BrainLat subject | BrainLat recordings are ~5–6 min (≈ 75–85 candidate epochs) |
+| external pool | min(68, valid epochs) per BrainLat subject; inclusion ≥ 15 valid epochs (60 s); full-pool subset as sensitivity | BrainLat recordings are short and uneven (1.2–9 min) |
 | permutation tests | the H1 pair: SVM-RBF (1000) and QSVM-IQP (500), region, d = 8, per task | a "best classical model" cannot be chosen without outer results |
 | external confounds | age-matched subset (±3 y) and per-site AUC as secondary external results | BrainLat AD is ~5 y older and ~5 y less educated than its HC |

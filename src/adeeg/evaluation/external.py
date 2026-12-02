@@ -154,13 +154,30 @@ def run(cfg: DictConfig, out_dir: Path) -> Path:
     levels = sorted({p.level for p in pipes})
     data = {lv: concat(load_level(dev_feats, lv), load_level(ext_feats, lv)) for lv in levels}
 
+    # Minimum clean data per external subject (some BrainLat recordings last 1-3 min).
+    n_epochs = pd.Series(load_level(ext_feats, levels[0]).subjects).value_counts()
+    min_epochs = int(cfg.external.min_epochs)
+    excluded = sorted(n_epochs.index[n_epochs < min_epochs]) + sorted(
+        set(ext_participants["subject"]) - set(n_epochs.index)
+    )
+    if excluded:
+        logger.warning(
+            "%d external subjects below %d epochs: %s", len(excluded), min_epochs, excluded
+        )
+    ext_participants = ext_participants[~ext_participants["subject"].isin(excluded)]
+    full_pool = set(n_epochs.index[n_epochs >= pool_size])
+
     run_dir = ensure_dir(resolve_path(cfg.paths.results) / "external" / cfg.external.run_name)
     shards = ensure_dir(run_dir / "shards")
     sites = pd.read_csv(
         resolve_path(ext_cfg.dataset.root) / ext_cfg.dataset.participants_file, sep="\t"
     )[["participant_id", "site"]].rename(columns={"participant_id": "subject"})
-    ext_participants.merge(sites, on="subject", how="left").to_csv(
-        run_dir / "participants_external.csv", index=False
+    table = ext_participants.merge(sites, on="subject", how="left")
+    table["n_epochs"] = table["subject"].map(n_epochs).astype(int)
+    table["full_pool"] = table["subject"].isin(full_pool)
+    table.to_csv(run_dir / "participants_external.csv", index=False)
+    write_json(
+        {"min_epochs": min_epochs, "excluded": excluded}, run_dir / "external_exclusions.json"
     )
     settings = {
         "seed": int(cfg.seed),
@@ -240,6 +257,7 @@ def summarize(cfg: DictConfig, run_dir: Path) -> pd.DataFrame:
         [{"task": t, "subject": s} for t, keep in matched.items() for s in sorted(keep)]
     ).to_csv(run_dir / "age_matched_subjects.csv", index=False)
     site_of = meta.set_index("subject")["site"]
+    full = set(meta.loc[meta["full_pool"], "subject"])
     rows = []
     for (task, pid), g in subjects.groupby(["task", "pipeline_id"]):
         rng = rng_for(cfg.seed, "external-bootstrap", task, pid)
@@ -262,6 +280,8 @@ def summarize(cfg: DictConfig, run_dir: Path) -> pd.DataFrame:
                 "external_ba": f["subject_balanced_accuracy"].mean(),
                 "n_age_matched": len(matched[task]),
                 "external_auc_age_matched": _mean_auc(g, matched[task]),
+                "n_full_pool": len(full & set(g["subject"])),
+                "external_auc_full_pool": _mean_auc(g, full),
             }
             | {
                 f"external_auc_site_{site}": _mean_auc(g, set(site_of.index[site_of == site]))

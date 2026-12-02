@@ -11,6 +11,7 @@ external:
   n_reps: 10                 # training subsamples / inner splits, as the outer repetitions
   n_boot: 2000               # stratified subject bootstrap of the repetition-averaged AUC
   age_caliper: 3.0           # years, 1:1 nearest-neighbour age matching (secondary analysis)
+  min_epochs: 15             # external subjects need >= 60 s of clean data (15 x 4-s epochs)
   internal_run: null         # benchmark run for the internal -> external drop
   protocol_tag: protocol-v1.0
   unlock: false              # real labels only after the freeze and the internal analysis
