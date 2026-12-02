@@ -4,7 +4,7 @@ AUTOPILOT: on
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on`. -->
 
-Last updated: 2026-12-01 (interactive session, stages 3.5/4 implemented; feasibility run on the Mac)
+Last updated: 2026-12-01 (interactive session; stage 3.5 done; stage 4 drafted; waiting for the freeze)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -71,10 +71,10 @@ end the session when:
   fixed grids, vectorized statevector simulator (validated vs PennyLane), batched torch VQC
   (fused gates + CNOT-ring permutation: 8 qubits ~160 ms/epoch, ~7 min per unit on 1 CPU
   thread; 4 qubits ~4.4 min), resumable runner, consolidation, `adeeg.stats`.
-  Feasibility run (permuted labels, AD_CN, 5 folds, 58 pipelines) launched on the Mac:
-  `results/benchmark/feasibility-permuted/` (log `logs/feasibility_mac.log`). When it is done:
-  check `summary.csv` (AUC must sit near 0.5), record seconds per fold per pipeline in
-  `docs/protocol.md` §15 / a feasibility note, estimate the full-benchmark budget.
+  Feasibility done (`docs/feasibility.md`, `results/benchmark/feasibility-permuted/`):
+  18.8 min on the Mac; null check over 40 permutations unbiased (pooled AUC 0.497); `task=stats`
+  and `task=permutation` work end to end; full benchmark ~50 CPU-h on the Mac (VQC 2/3);
+  pre-freeze MDE ~0.16 AUC (null sigma_d 0.11).
 - Stage 4 draft done: `notebooks/01_eda.ipynb` (executed; outputs in `results/eda/`) and
   `docs/protocol.md` draft v0.9. EDA: sex differs AD vs CN (p = 0.02), age n.s.; AD vs CN 68/117
   region features FDR < .05, FTD vs CN 17/117, AD vs FTD 0/117; log10 reduces skew of all 51
@@ -99,22 +99,36 @@ end the session when:
       kmax 10); AEC-c α (8–13) and β (13–30) from band-filtered continuous signal, orthogonalized,
       symmetrized; aggregation `channel` and `region` (+ asymmetry); FEATURE_SCHEMA_VERSION in
       cache key. Tests on synthetic signals. Run on all 88. Report dims, NaN %, timings.
-- [~] **Stage 3.5: feasibility on permuted labels** (code done; Mac run in progress): protocol modules (`tasks`, `splits`,
+- [x] **Stage 3.5: feasibility on permuted labels** (`docs/feasibility.md`): protocol modules (`tasks`, `splits`,
       `subsample`, `inputs` with in-fold PCA chain), classical models, vectorized quantum
       simulator (`statevector`, IQP/product kernels, projected kernel, batched torch VQC) with
       PennyLane equivalence tests, resumable sharded runner, `experiment=smoke`; time per fold on
       **permuted labels only**.
-- [ ] **Server window (09:00–11:45 only)**: `scripts/remote.sh check` → `sync-code` →
-      `launch queues/bootstrap.txt`; next window: `status`, `pull`, cross-machine smoke check.
-- [~] **Stage 4: EDA notebook + `docs/protocol.md` draft** (both drafted; finish after feasibility timings) → then STOP (`AUTOPILOT: blocked`)
-      for the user to approve/freeze the protocol.
+- [x] **Stage 4 drafts**: EDA notebook executed (`results/eda/`), `docs/protocol.md` draft v0.9
+      (section 15 = decisions for the user), `docs/feasibility.md`.
+- [ ] **Server window 1 (09:00-11:45 only; allowed autonomously)**: `scripts/remote.sh check`
+      (confirm host, GPU, disk; whether an old ds004504 copy exists - do not use it unless it
+      matches `conf/manifests/`) -> `sync-code` -> `launch queues/bootstrap.txt` -> `status`
+      after a few minutes to confirm progress. Permuted labels only; nothing to freeze.
+- [ ] **Server window 2**: `status`, `pull`; `python scripts/compare_runs.py
+      results/benchmark/feasibility-permuted results/<pulled>/benchmark/feasibility-permuted`
+      (Mac vs server); record GPU VQC timings in `docs/feasibility.md`.
+- [ ] **Protocol freeze (USER ONLY)**: the user reviews `docs/protocol.md` section 15 (M = 68,
+      K = 20, region level, d = 8, log10, ROPE +-0.05 with MDE ~0.12-0.16, AUC as hypothesis
+      metric) and approves. Then `git tag protocol-v1.0` and launch `queues/benchmark_main.txt`
+      on the server. Autonomous sessions STOP here (set `AUTOPILOT: blocked`) once the server
+      windows above are done.
 
 ## Open questions for the user
 
-- (none yet) Pending, not blocking: Synapse personal access token in `.env`
-  (`SYNAPSE_AUTH_TOKEN`) for the BrainLat download (needed only at the end).
+- Freeze `docs/protocol.md` (section 15): confirm or change M = 68, K = 20, region level as
+  primary, d = 8 as primary, log10 of relative powers/ratios, ROPE +-0.05 AUC (MDE ~0.12-0.16),
+  subject-level AUC as the hypothesis metric (BA co-primary).
+- Pending, not blocking: Synapse personal access token in `.env` (`SYNAPSE_AUTH_TOKEN`) for the
+  BrainLat download (needed only at the end).
 
 ## Log (append one line per session)
 
 - 2026-12-01 interactive: stages 0–1 done; checkpoint-1 decisions; autopilot configured
-  (launchd hourly, `scripts/autopilot/`).
+  (launchd hourly, `scripts/autopilot/`); stages 2, 3, 3.5 done; stage 4 drafted (EDA,
+  protocol v0.9, feasibility); stats + permutation tasks implemented. Next: server window 1.

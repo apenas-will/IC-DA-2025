@@ -166,9 +166,10 @@ In regime B, all models of a fold receive the identical X_d.
    - m = 1000 for the best classical model (chosen by inner CV) and 500 for the primary
      quantum model.
 5. **Power**:
-   - Minimum detectable effect ≈ 1.49·σ_d, estimated before the freeze from the feasibility
-     run (null fold-level variability) and reported post hoc from the observed σ_d.
-   - Expected MDE ≈ 10–15 AUC points.
+   - Minimum detectable effect ≈ 1.49·σ_d.
+   - Pre-freeze estimate from the feasibility run (`docs/feasibility.md`): null σ_d ≈ 0.11, so
+     MDE ≈ 0.16 AUC. With σ_d of 0.08–0.12 the MDE is 0.12–0.18.
+   - The observed σ_d and MDE are reported next to every result.
 6. **Confounds**:
    - Pre-specified secondary paired tests: EEG vs age+sex-only model; EEG+sex vs sex (AD×CN);
      EEG+age vs age (FTD×CN).
@@ -208,9 +209,9 @@ before or after seeing real outer-fold results.
 | item | proposal | rationale |
 |---|---|---|
 | pool M | 68 epochs/subject | fewest valid epochs (sub-003); equal weight per subject |
-| K (training epochs per subject) | 20 | tractable quantum kernels (~1k training epochs per fold); feasibility timing in `results/benchmark/feasibility-permuted/` |
+| K (training epochs per subject) | 20 | ~1.1k training epochs per fold; full benchmark ≈ 50 CPU-h on the Mac, VQC two-thirds of it (`docs/feasibility.md`) |
 | primary level for H1/H2 | region | PCA on 380 channel features is dominated by redundant power features |
 | primary d | 8 qubits | middle of {4, 6, 8, 10}; typical of the QML literature |
 | log10 transform | relative powers and ratios | right-skewed (EDA to confirm) |
-| ROPE | ±0.05 AUC | the practically relevant difference; ±0.02 is unreachable at n ≈ 52–65 |
+| ROPE | ±0.05 AUC | the practically relevant difference; ±0.02 is unreachable at n ≈ 52–65. Note: the MDE is ≈ 0.12–0.16, so equivalence at ±0.05 needs small, consistent paired differences |
 | hypothesis metric | subject-level AUC (BA co-primary) | threshold-free; fold-level BA moves in coarse ~7-point steps |
