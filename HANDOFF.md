@@ -77,6 +77,15 @@ end the session when:
   pre-freeze MDE ~0.16 AUC (null sigma_d 0.11).
 - Riemannian tangent-space baseline added (`riemann_ts`, `cov` level, OAS covariances broadband/alpha/beta);
   features recomputed -> current cache `data/features/ds004504/feat-97189d71de99/` (3.4 min).
+- Robustness models ready (`adeeg.models.quantum.noise`: binomial shot noise, local depolarizing
+  density-matrix IQP validated vs PennyLane default.mixed, readout approximation). A `task=robustness`
+  runner (re-evaluate the primary config's chosen hyperparameters per fold with noisy kernels) is
+  still to be written (after the main run exists).
+- BrainLat harmonization ready (`adeeg.data.harmonize.nearest_channel_map`: Biosemi128 -> 19
+  channels, one-to-one, <= ~16 mm). Download needs `synapseclient` (add to environment.yml) and
+  the user's `SYNAPSE_AUTH_TOKEN`; dataset config + external-test task still to be written.
+- Note: MNE 1.13 warns that montage `standard_1020` will be removed in 1.14 (use
+  `colin27_1020`); the lock pins 1.13.2, so nothing breaks now.
 - Stage 4 draft done: `notebooks/01_eda.ipynb` (executed; outputs in `results/eda/`) and
   `docs/protocol.md` draft v0.9. EDA: sex differs AD vs CN (p = 0.02), age n.s.; AD vs CN 68/117
   region features FDR < .05, FTD vs CN 17/117, AD vs FTD 0/117; log10 reduces skew of all 51
