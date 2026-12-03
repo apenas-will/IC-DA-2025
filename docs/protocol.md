@@ -7,6 +7,27 @@
 > run on any other `src/` or `conf/`. Every later change is logged in §14 with its date and
 > whether it was made before or after seeing real outer-fold results.
 
+- **2026-12-03, after seeing real outer-fold results: confound analyses implemented post hoc.**
+  The analyses of §11.6 were pre-specified but missing from the frozen code. On 2026-12-03 the
+  user decided to implement them after the internal results had been seen (the internal
+  benchmark and its statistics had been computed and read). Implementation:
+  `src/adeeg/evaluation/confounds.py` (new file; no frozen file changed), run with
+  `python -m adeeg.evaluation.confounds`, outputs in `results/confounds/main/`. Choices made at
+  implementation time, all fixed before the confound outputs were seen:
+  - EEG model for the covariate pairs: logistic regression, regime A, region level; covariates
+    (age; sex coded 1 = female) enter as extra columns, constant within subject.
+  - Secondary tests (Holm over 5): EEG vs age+sex-only (3 tasks); EEG+sex vs sex (AD×CN);
+    EEG+age vs age (FTD×CN).
+  - Sensitivity (descriptive): EEG+age+sex vs EEG; features residualized on [1, age, sex] by
+    OLS fitted on the training subjects' pool epochs of each outer fold (covariates only, no
+    labels; the inner CV reuses the outer-fold fit) for logreg-A and for the H1 pair
+    (QSVM-IQP and SVM-RBF, region, d = 8); the H1 pair in an age-matched FTD×CN subset (1:1,
+    caliper 3 y, seeded) with its own 10×5 folds.
+  - Run on the Mac with the Mac feature cache (same config key as the server; 1–3 % of
+    aperiodic entries differ across LAPACK builds); every comparison is paired within this run.
+  - The queues' frozen-code check now allows added files but no modified, deleted or renamed
+    file in `src/`/`conf/` since the tag (`git diff --quiet --diff-filter=DMRT`).
+
 ## 1. Question and hypotheses
 
 Does the quantum component of a classifier change subject-level detection of Alzheimer's disease

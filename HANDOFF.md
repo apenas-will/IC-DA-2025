@@ -1,6 +1,6 @@
 # HANDOFF: state of the work and instructions for the next session
 
-AUTOPILOT: on
+AUTOPILOT: off
 NOT_BEFORE: 2026-12-04 09:05
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on` and the
@@ -179,19 +179,16 @@ user", commit, and end the session when:
       complete) and pulled to `results/server/remote/benchmark/main/`. `task=stats` started on
       the server at 10:52 (single-threaded, ~1 h: 5000 cluster-bootstrap replicates x 48
       comparisons) and was still running at 11:34; then 6 permutation steps, robustness, figures.
-- [ ] **Server window (2026-12-04, 09:00-11:45)**: `scripts/remote.sh status`; if the batch
-      died, relaunch `queues/benchmark_main.txt` with name `main` (finished benchmark units and
-      permutation shards are skipped; robustness restarts); `scripts/remote.sh pull` (stats,
-      permutation `result.json`, robustness summary, figures). Compare the server's
-      `stats/main/comparisons.csv` with the Mac copy (see Current state) before using it.
-- [ ] **Stages 5-8 write-up** on the Mac (benchmark + stats sections drafted 2026-12-03;
-      remaining: permutation and robustness sections, figures via `task=figures` on the
-      pulled run, then re-check the stats copy from the server): check `stats` outputs (H1 Holm, H2 Holm,
-      exploratory BH, ROPE posteriors, observed sigma_d and MDE), figures; draft
-      `docs/results.md` (classical results vs literature, Q-vs-C pairs, channel vs region,
-      robustness, limitations incl. power). Then STOP (blocked) for the user's review.
-- [ ] **External test (USER decides when)**: `queues/external_main.txt` on the server after the
-      user reviewed the internal results.
+- [x] **2026-12-03 afternoon (interactive)**: confound analyses (protocol 11.6)
+      implemented post hoc (`src/adeeg/evaluation/confounds.py`, protocol 14) and run on the Mac
+      (`results/confounds/main/`). Server steps deferred by the user (access only until 17:30).
+- [ ] **Next server window**: `scripts/remote.sh status` / `pull` (stats, permutation
+      `result.json`, robustness summary, figures; compare the server's `stats/main` with
+      `results/stats/main-mac`); if the batch died, relaunch `queues/benchmark_main.txt` (resumable;
+      robustness restarts). Then launch `queues/external_main.txt` (**authorized by the user on
+      2026-12-03**; its frozen-code check now allows added files only, see protocol 14).
+- [ ] Finish `docs/results.md`: permutation tests (7), robustness (8), confounds (9) and
+      the BrainLat external test.
 
 ## Open questions for the user
 
