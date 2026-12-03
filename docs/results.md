@@ -52,7 +52,7 @@ selection is made on the same outer folds):
 |---|---|---|---|---|---|---|---|
 | lda-A-region-dall-a39bb45b | classical | 0.892 ± 0.072 | 0.885 | 0.836 | 0.838 | 0.847 | 0.100 |
 | qsvm_iqp-B-channel-d10-c9f02a9c | quantum | 0.888 ± 0.064 | 0.883 | 0.811 | 0.812 | 0.829 | 21.400 |
-| qsvm_projected-B-channel-d10-51acf768 | quantum | 0.876 ± 0.065 | 0.876 | 0.812 | 0.813 | 0.840 (matched MLP, channel, d = 4) | 27.600 |
+| qsvm_projected-B-channel-d10-51acf768 | quantum | 0.876 ± 0.065 | 0.876 | 0.812 | 0.813 | 0.840 | 27.600 |
 | lda-A-channel-dall-c79a9fae | classical | 0.877 ± 0.076 | 0.873 | 0.809 | 0.810 | 0.819 | 0.200 |
 | mlp-A-region-dall-1c0b5e8b | classical | 0.881 ± 0.089 | 0.870 | 0.837 | 0.839 | 0.830 | 1.000 |
 | logreg-A-region-dall-3fc7ec40 | classical | 0.882 ± 0.076 | 0.870 | 0.822 | 0.823 | 0.838 | 0.100 |
@@ -83,7 +83,7 @@ selection is made on the same outer folds):
 | qsvm_iqp-B-channel-d8-6d7f127e | quantum | 0.827 ± 0.113 | 0.799 | 0.704 | 0.708 | 0.763 | 2.700 |
 | knn-A-channel-dall-baa15503 | classical | 0.819 ± 0.124 | 0.796 | 0.718 | 0.720 | 0.757 | 0.200 |
 | gnb-A-channel-dall-e06c035b | classical | 0.800 ± 0.129 | 0.796 | 0.711 | 0.711 | 0.710 | 0.100 |
-| lda-A-channel-dall-c79a9fae | classical | 0.816 ± 0.134 | 0.795 | 0.741 (LDA, channel) | 0.740 | 0.736 | 0.200 |
+| lda-A-channel-dall-c79a9fae | classical | 0.816 ± 0.134 | 0.795 | 0.741 | 0.740 | 0.736 | 0.200 |
 
 ## 3. H1: QSVM-IQP vs SVM-RBF (region, d = 8; Holm across 3 tasks)
 
@@ -125,13 +125,13 @@ selection is made on the same outer folds):
 | projected_vs_rbf | AD_CN | 0.847 | 0.852 | -0.005 [-0.065, +0.055] | 0.872 | 0.953 | 0.07 / 0.90 / 0.04 | inconclusive | -0.000 [-0.036, +0.036] | 0.085 |
 | projected_vs_rbf | AD_FTD | 0.619 | 0.591 | +0.029 [-0.069, +0.126] | 0.556 | 0.995 | 0.06 / 0.61 / 0.33 | inconclusive | +0.018 [-0.016, +0.051] | 0.139 |
 | projected_vs_rbf | FTD_CN | 0.755 | 0.759 | -0.005 [-0.094, +0.085] | 0.916 | 0.916 | 0.16 / 0.73 / 0.11 | inconclusive | +0.000 [-0.037, +0.042] | 0.127 |
-| iqp_vs_laplacian | AD_CN | 0.854 | 0.840 (matched MLP, channel, d = 4) | +0.014 [-0.040, +0.068] | 0.610 | 0.953 | 0.01 / 0.90 / 0.09 | inconclusive | +0.018 [-0.007, +0.047] | 0.077 |
+| iqp_vs_laplacian | AD_CN | 0.854 | 0.840 | +0.014 [-0.040, +0.068] | 0.610 | 0.953 | 0.01 / 0.90 / 0.09 | inconclusive | +0.018 [-0.007, +0.047] | 0.077 |
 | iqp_vs_laplacian | AD_FTD | 0.580 | 0.625 | -0.045 [-0.183, +0.093] | 0.515 | 0.995 | 0.47 / 0.44 / 0.09 | inconclusive | -0.054 [-0.101, -0.009] | 0.197 |
 | iqp_vs_laplacian | FTD_CN | 0.772 | 0.782 | -0.010 [-0.115, +0.095] | 0.849 | 0.916 | 0.22 / 0.65 / 0.13 | inconclusive | +0.006 [-0.019, +0.030] | 0.150 |
 | vqc_vs_noent | AD_CN | 0.817 | 0.821 | -0.004 [-0.123, +0.116] | 0.953 | 0.953 | 0.22 / 0.59 / 0.19 | inconclusive | -0.029 [-0.087, +0.023] | 0.170 |
 | vqc_vs_noent | AD_FTD | 0.603 | 0.609 | -0.006 [-0.176, +0.164] | 0.947 | 0.995 | 0.30 / 0.44 / 0.26 | inconclusive | -0.013 [-0.092, +0.067] | 0.242 |
 | vqc_vs_noent | FTD_CN | 0.716 | 0.736 | -0.020 [-0.178, +0.138] | 0.801 | 0.916 | 0.35 / 0.46 / 0.19 | inconclusive | -0.029 [-0.085, +0.030] | 0.225 |
-| iqp_vs_rbf_d4 | AD_CN | 0.840 (matched MLP, channel, d = 4) | 0.852 | -0.012 [-0.079, +0.054] | 0.713 | 0.953 | 0.13 / 0.84 / 0.03 | inconclusive | -0.008 [-0.031, +0.012] | 0.095 |
+| iqp_vs_rbf_d4 | AD_CN | 0.840 | 0.852 | -0.012 [-0.079, +0.054] | 0.713 | 0.953 | 0.13 / 0.84 / 0.03 | inconclusive | -0.008 [-0.031, +0.012] | 0.095 |
 | iqp_vs_rbf_d4 | AD_FTD | 0.656 | 0.653 | +0.003 [-0.119, +0.126] | 0.957 | 0.995 | 0.19 / 0.58 / 0.22 | inconclusive | -0.009 [-0.048, +0.028] | 0.175 |
 | iqp_vs_rbf_d4 | FTD_CN | 0.787 | 0.760 | +0.027 [-0.056, +0.110] | 0.513 | 0.916 | 0.03 / 0.67 / 0.29 | inconclusive | +0.019 [-0.028, +0.065] | 0.118 |
 | iqp_vs_rbf_d6 | AD_CN | 0.866 | 0.860 | +0.006 [-0.043, +0.056] | 0.793 | 0.953 | 0.01 / 0.95 / 0.04 | inconclusive | +0.010 [-0.010, +0.032] | 0.070 |
