@@ -1,13 +1,13 @@
 # HANDOFF: state of the work and instructions for the next session
 
 AUTOPILOT: on
-NOT_BEFORE: 2026-12-03 09:05
+NOT_BEFORE: 2026-12-04 09:05
 <!-- on | off | blocked. `blocked` = waiting for the user (questions below). The autopilot
      runner (scripts/autopilot/run.sh) only starts a session when this says `on` and the
      current time (America/Sao_Paulo) is at or after NOT_BEFORE. Autonomous sessions update
      NOT_BEFORE when the next step can only happen later (e.g. next morning's server window). -->
 
-Last updated: 2026-12-02 ~10:35 (interactive session; protocol frozen; main batch launched on the server)
+Last updated: 2026-12-03 ~11:40 (autonomous session; main benchmark finished and pulled; stats/permutations/robustness/figures still running on the server)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -91,6 +91,12 @@ user", commit, and end the session when:
   `task=robustness` (rebuilds each fold exactly; the exact kernel reproduced the run's AUC on the
   feasibility outputs; ~2 h for the full design on 2 workers). Also `task=figures` (forest plot,
   fold AUC, ROC, AUC vs qubits, kernel concentration) verified on feasibility outputs.
+- **Decided (user, 2026-12-03 ~10:32, relayed from the interactive session)**: the
+  confound analyses of protocol §11.6 (age+sex-only model, EEG+sex vs sex, EEG+age vs age,
+  in-fold residualization, age-matched FTD×CN subset) are pre-specified but missing from the
+  frozen code; they will be implemented **after** the user reviews the internal results and
+  logged in protocol §14 as post hoc. Autonomous sessions: do not implement them, do not block
+  on them.
 - Note: MNE 1.13 warns that montage `standard_1020` will be removed in 1.14 (use
   `colin27_1020`); the lock pins 1.13.2, so nothing breaks now.
 - Stage 4 draft done: `notebooks/01_eda.ipynb` (executed; outputs in `results/eda/`) and
@@ -156,14 +162,18 @@ user", commit, and end the session when:
       low-passed scale-free caches prepared on the server (`queues/prepare_main.txt`).
 - [x] **Protocol freeze** (user, 2026-12-02 ~10:30): all §15 proposals approved; protocol
       v1.0, tag `protocol-v1.0`; `queues/benchmark_main.txt` launched on the server.
-- [ ] **Server window (2026-12-03, 09:00-11:45)**: `scripts/remote.sh status`; if the batch
-      died, relaunch the same queue (resumable; never `sync-code` with src/conf changes);
-      `scripts/remote.sh pull`. Batch `results/server/main-20261202-103036` (12,450 units =
-      83 pipelines x 3 tasks x 50 folds; frozen-code checks and cache hits OK at 10:31; ETA
-      benchmark ~6 h, then stats, 6 permutation steps ~2 h, robustness ~2 h, figures).
-      The pulled run is in `results/server/remote/benchmark/main/`
-      (+ stats, permutation, robustness, figures dirs). Also rsync the server's canonical
-      feature cache if a Mac re-analysis needs it (`data/features/ds004504/feat-3c4ad4ba6c34`).
+- [x] **Server window (2026-12-03, 09:49-11:40)**: the batch had died (server shut down
+      2026-12-02 14:47, rebooted 2026-12-03 09:25; 4,180 units done); same queue relaunched as
+      `results/server/main-20261203-094958` (frozen-code checks OK; 8,270 units computed,
+      4,180 skipped); **benchmark finished 10:52** (83 pipelines x 3 tasks x 50 folds, all
+      complete) and pulled to `results/server/remote/benchmark/main/`. `task=stats` started on
+      the server at 10:52 (single-threaded, ~1 h: 5000 cluster-bootstrap replicates x 48
+      comparisons) and was still running at 11:34; then 6 permutation steps, robustness, figures.
+- [ ] **Server window (2026-12-04, 09:00-11:45)**: `scripts/remote.sh status`; if the batch
+      died, relaunch `queues/benchmark_main.txt` with name `main` (finished benchmark units and
+      permutation shards are skipped; robustness restarts); `scripts/remote.sh pull` (stats,
+      permutation `result.json`, robustness summary, figures). Compare the server's
+      `stats/main/comparisons.csv` with the Mac copy (see Current state) before using it.
 - [ ] **Stages 5-8 write-up** on the Mac: check `stats` outputs (H1 Holm, H2 Holm,
       exploratory BH, ROPE posteriors, observed sigma_d and MDE), figures; draft
       `docs/results.md` (classical results vs literature, Q-vs-C pairs, channel vs region,
@@ -173,8 +183,12 @@ user", commit, and end the session when:
 
 ## Open questions for the user
 
-- None blocking. After the internal results: review `docs/results.md`, then authorize the
-  external BrainLat test (`queues/external_main.txt`).
+- After the internal results: review `docs/results.md`, then authorize the external BrainLat
+  test (`queues/external_main.txt`).
+- The shared server was shut down on 2026-12-02 at 14:47 (by someone else) and only came back
+  at 09:25 the next morning, killing the batch. If that is routine, long steps (permutations
+  ~8 h) may need several mornings; relaunching the same queue each morning is enough (benchmark
+  and permutation shards are resumable; `task=robustness`, ~2 h, restarts from scratch).
 
 ## Log (append one line per session)
 
