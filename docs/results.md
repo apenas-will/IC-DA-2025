@@ -5,8 +5,8 @@
 > on the Mac on those pulled predictions (`results/stats/main-mac/comparisons.csv`; the
 > server's own `task=stats` was still running when the morning window closed, and its copy is
 > to be compared with this one). **Pending**: permutation tests (§7), robustness (§8),
-> figures, confound analyses (§9, post hoc by user decision). The external BrainLat test
-> (protocol §12) is **not** run: it waits for the user's review of this document. Tables are
+> figures. Confound analyses (§9) were added post hoc on 2026-12-03. The external BrainLat test
+> (protocol §12) is **not** run yet: authorized by the user on 2026-12-03, it runs in the next server window. Tables are
 > generated with `python scripts/results_tables.py <results root> --run main`.
 
 ## 1. Provenance
@@ -182,13 +182,61 @@ Pending (server queue steps 10–15).
 
 Pending (server queue step 16): shots (1024, 8192) and depolarizing + readout noise.
 
-## 9. Confounds (protocol §11.6)
+## 9. Confounds (protocol §11.6; implemented post hoc, protocol §14)
 
-Pending, post hoc by user decision (2026-12-03): the pre-specified internal confound analyses
-(EEG vs age+sex-only model; EEG+sex vs sex for AD×CN; EEG+age vs age for FTD×CN;
-residualization on age and sex inside each fold; age-matched FTD×CN subset) are missing from
-the frozen code. They will be implemented after the user reviews these internal results and
-logged in protocol §14 as a post hoc implementation of pre-specified analyses.
+The analyses were pre-specified but missing from the frozen code. They were implemented
+post hoc on 2026-12-03, after the internal results had been seen, by user decision.
+- Code: `src/adeeg/evaluation/confounds.py`, new file only. Outputs:
+  `results/confounds/main/comparisons.csv`.
+- Machine: run on the Mac with the Mac feature cache. The recomputed EEG logistic regression
+  reproduces the main run: fold AUC 0.879 / 0.767 / 0.607 vs 0.882 / 0.767 / 0.610.
+- Models: the EEG model is logistic regression (regime A, region level). The covariate-only
+  models are logistic regressions on age and/or sex (sex coded 1 = female).
+
+| family | comparison | task | A | B | delta [corrected t 95% CI] | p (Holm) | P(ROPE) | decision | MDE |
+|---|---|---|---|---|---|---|---|---|---|
+| secondary | EEG − age+sex only | AD×CN | 0.879 | 0.652 | +0.227 [+0.069, +0.385] | 0.006 (0.023) | 0.01 | A better | 0.225 |
+| secondary | EEG − age+sex only | FTD×CN | 0.767 | 0.584 | +0.183 [−0.100, +0.465] | 0.200 (0.411) | 0.12 | inconclusive | 0.402 |
+| secondary | EEG − age+sex only | AD×FTD | 0.607 | 0.655 | −0.048 [−0.298, +0.201] | 0.698 (0.698) | 0.29 | inconclusive | 0.355 |
+| secondary | EEG+sex − sex only | AD×CN | 0.866 | 0.641 | +0.225 [+0.099, +0.352] | 0.001 (0.004) | 0.00 | A better | 0.180 |
+| secondary | EEG+age − age only | FTD×CN | 0.786 | 0.643 | +0.143 [−0.047, +0.334] | 0.137 (0.411) | 0.14 | inconclusive | 0.271 |
+| sensitivity | EEG+age+sex − EEG | AD×CN | 0.852 | 0.879 | −0.027 [−0.084, +0.029] | 0.334 | 0.78 | inconclusive | 0.080 |
+| sensitivity | EEG+age+sex − EEG | FTD×CN | 0.766 | 0.767 | −0.001 [−0.127, +0.125] | 0.992 | 0.57 | inconclusive | 0.179 |
+| sensitivity | EEG+age+sex − EEG | AD×FTD | 0.636 | 0.607 | +0.029 [−0.089, +0.147] | 0.622 | 0.55 | inconclusive | 0.168 |
+| sensitivity | LR residualized − original | AD×CN | 0.850 | 0.879 | −0.029 [−0.109, +0.050] | 0.465 | 0.68 | inconclusive | 0.113 |
+| sensitivity | LR residualized − original | FTD×CN | 0.736 | 0.767 | −0.031 [−0.141, +0.079] | 0.578 | 0.56 | inconclusive | 0.156 |
+| sensitivity | LR residualized − original | AD×FTD | 0.611 | 0.607 | +0.004 [−0.125, +0.132] | 0.953 | 0.56 | inconclusive | 0.183 |
+| sensitivity | SVM-RBF residualized − original | AD×CN | 0.812 | 0.852 | −0.039 [−0.116, +0.037] | 0.303 | 0.60 | inconclusive | 0.108 |
+| sensitivity | SVM-RBF residualized − original | FTD×CN | 0.780 | 0.760 | +0.020 [−0.087, +0.127] | 0.712 | 0.62 | inconclusive | 0.152 |
+| sensitivity | SVM-RBF residualized − original | AD×FTD | 0.576 | 0.591 | −0.015 [−0.163, +0.133] | 0.841 | 0.49 | inconclusive | 0.210 |
+| sensitivity | QSVM-IQP residualized − original | AD×CN | 0.796 | 0.853 | −0.057 [−0.149, +0.034] | 0.213 | 0.42 | inconclusive | 0.130 |
+| sensitivity | QSVM-IQP residualized − original | FTD×CN | 0.770 | 0.771 | −0.001 [−0.112, +0.111] | 0.991 | 0.63 | inconclusive | 0.159 |
+| sensitivity | QSVM-IQP residualized − original | AD×FTD | 0.617 | 0.579 | +0.038 [−0.108, +0.184] | 0.605 | 0.45 | inconclusive | 0.208 |
+| sensitivity | IQP − RBF, residualized | AD×CN | 0.796 | 0.812 | −0.016 [−0.090, +0.058] | 0.661 | 0.78 | inconclusive | 0.105 |
+| sensitivity | IQP − RBF, residualized | FTD×CN | 0.770 | 0.780 | −0.010 [−0.103, +0.083] | 0.835 | 0.70 | inconclusive | 0.132 |
+| sensitivity | IQP − RBF, residualized | AD×FTD | 0.617 | 0.576 | +0.041 [−0.130, +0.213] | 0.631 | 0.40 | inconclusive | 0.244 |
+| sensitivity | IQP − RBF, age-matched FTD×CN (n = 38) | FTD×CN | 0.770 | 0.765 | +0.005 [−0.112, +0.121] | 0.937 | 0.61 | inconclusive | 0.166 |
+
+**AD×CN: the EEG signal is not explained by age or sex.**
+- EEG beats the age+sex model by +0.23 AUC (Holm p = 0.023).
+- EEG+sex beats the sex-only model by +0.23 (Holm p = 0.004).
+- Adding the covariates to EEG does not help (−0.03).
+- Residualizing the features on age and sex lowers the AUC by 0.03–0.06, which is not
+  significant.
+
+**FTD×CN: inconclusive.** EEG exceeds the covariate-only models by +0.14 to +0.18, but the
+intervals are wide: the age-only model varies a lot between folds, with MDE 0.27–0.40.
+
+**AD×FTD: EEG does not beat age+sex.**
+- The age+sex-only model (fold AUC 0.655) is at least as good as EEG (0.607), since FTD is
+  younger.
+- So EEG-based AD×FTD discrimination on this dataset is not separable from demographics.
+  This is a limitation for that task.
+
+**H1 under the confound controls.** The QSVM-IQP vs SVM-RBF pair still shows no difference,
+both after residualization (|Δ| ≤ 0.04) and in the age-matched FTD×CN subset (+0.005;
+19 FTD and 19 CN, mean age 66.5 vs 66.8). The quantum–classical parity is therefore not an
+artefact of the confounds.
 
 ## 10. Power and limitations
 

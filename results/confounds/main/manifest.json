@@ -1,0 +1,17 @@
+{
+  "n_units": 1550,
+  "features_dir": "/Users/will/Documents/IC Stuff/IC-DA-2025/data/features/ds004504/feat-3c4ad4ba6c34",
+  "settings": {
+    "seed": 20261201,
+    "k": 20,
+    "inner_splits": 3,
+    "clip": 3.0,
+    "log_prefixes": [
+      "relpow_",
+      "ratio_"
+    ],
+    "device": "auto",
+    "labels": "real"
+  },
+  "note": "post hoc implementation of protocol 11.6 (see protocol section 14)"
+}
