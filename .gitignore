@@ -29,6 +29,7 @@ dist/
 /results/benchmark/*/shards/
 /results/permutation/*/perm=*/
 /results/external/*/shards/
+/results/confounds/*/shards/
 /results/server/
 /results/**/*.parquet
 /logs/
