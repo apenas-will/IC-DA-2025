@@ -7,7 +7,7 @@ NOT_BEFORE: 2026-12-04 09:05
      current time (America/Sao_Paulo) is at or after NOT_BEFORE. Autonomous sessions update
      NOT_BEFORE when the next step can only happen later (e.g. next morning's server window). -->
 
-Last updated: 2026-12-03 ~11:40 (autonomous session; main benchmark finished and pulled; stats/permutations/robustness/figures still running on the server)
+Last updated: 2026-12-03 ~12:25 (autonomous session; main benchmark finished and pulled; Mac-side stats done; results.md partially drafted; permutations/robustness/figures running on the server)
 
 ## Read first (every session, interactive or autonomous)
 
@@ -91,6 +91,16 @@ user", commit, and end the session when:
   `task=robustness` (rebuilds each fold exactly; the exact kernel reproduced the run's AUC on the
   feasibility outputs; ~2 h for the full design on 2 workers). Also `task=figures` (forest plot,
   fold AUC, ROC, AUC vs qubits, kernel concentration) verified on feasibility outputs.
+- **2026-12-03 (autonomous)**: main benchmark complete (`results/server/remote/benchmark/main/`).
+  `task=stats` run on the Mac on the pulled predictions (54 min) ->
+  `results/stats/main-mac/comparisons.csv` (committed; the server's copy, pulled to
+  `results/server/remote/stats/main/`, should match it). Headline: H1 no difference in any
+  task (|delta| <= 0.012 AUC, Holm p = 1; AD×CN P(ROPE) 0.949, just under 0.95 ->
+  inconclusive); H2 all inconclusive; exploratory nothing survives BH, IQP vs product and
+  IQP vs RBF d=10 equivalent on AD×CN; observed H1 MDE 0.07 / 0.13 / 0.17. Best AD×CN AUC
+  0.885 (LDA), FTD×CN 0.818 (RF), AD×FTD 0.655. Draft in `docs/results.md` (§§1-6, 10);
+  §§7-8 (permutations, robustness) and figures pending. New tool:
+  `scripts/results_tables.py` (markdown tables from run outputs).
 - **Decided (user, 2026-12-03 ~10:32, relayed from the interactive session)**: the
   confound analyses of protocol §11.6 (age+sex-only model, EEG+sex vs sex, EEG+age vs age,
   in-fold residualization, age-matched FTD×CN subset) are pre-specified but missing from the
@@ -174,7 +184,9 @@ user", commit, and end the session when:
       permutation shards are skipped; robustness restarts); `scripts/remote.sh pull` (stats,
       permutation `result.json`, robustness summary, figures). Compare the server's
       `stats/main/comparisons.csv` with the Mac copy (see Current state) before using it.
-- [ ] **Stages 5-8 write-up** on the Mac: check `stats` outputs (H1 Holm, H2 Holm,
+- [ ] **Stages 5-8 write-up** on the Mac (benchmark + stats sections drafted 2026-12-03;
+      remaining: permutation and robustness sections, figures via `task=figures` on the
+      pulled run, then re-check the stats copy from the server): check `stats` outputs (H1 Holm, H2 Holm,
       exploratory BH, ROPE posteriors, observed sigma_d and MDE), figures; draft
       `docs/results.md` (classical results vs literature, Q-vs-C pairs, channel vs region,
       robustness, limitations incl. power). Then STOP (blocked) for the user's review.
@@ -203,3 +215,8 @@ user", commit, and end the session when:
 - 2026-12-02 interactive (~10:30): user approved the freeze ("Pode seguir"); protocol v1.0 +
   stats config completed (exploratory IQP vs RBF at d = 6 and 10, as the protocol lists);
   tag `protocol-v1.0`; main batch launched on the server.
+- 2026-12-03 autonomous (09:49-12:25): batch had died (server shut down 12-02 14:47); same
+  queue relaunched, benchmark finished 10:52 and pulled; stats run on the Mac; results.md
+  drafted (benchmark, H1, H2, exploratory, relevance, power); confound analyses recorded as
+  post hoc (user decision relayed by the interactive session). Next: 12-04 window (pull
+  stats/permutations/robustness/figures), finish results.md, then block for review.

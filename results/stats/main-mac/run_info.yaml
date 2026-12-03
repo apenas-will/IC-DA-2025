@@ -1,0 +1,23 @@
+task: stats
+dataset:
+  name: ds004504
+  version: 1.0.9
+started_at: '2026-12-03T11:11:05'
+finished_at: '2026-12-03T12:05:08'
+status: finished
+git:
+  commit: 72d7f8d36ed55ef2ac6a6156f1e739cbb4033966
+  branch: rework-v2
+  dirty: true
+host: wdesouza-mac
+platform: macOS-26.7.3-arm64-arm-64bit
+python: 3.11.18
+hardware:
+  machine: arm64
+  processor: arm
+  cpu_count: 10
+  ram_gb: 16.0
+  torch: 2.15.0
+  cuda_available: false
+  mps_available: true
+elapsed_minutes: 54.06
